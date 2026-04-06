@@ -57,7 +57,12 @@ class _LoginScreenState extends State<LoginScreen> {
       setState(() => _isLoading = true);
       await Future.delayed(const Duration(seconds: 2));
       setState(() => _isLoading = false);
-      // TODO: navigate on success
+      
+      if (_emailCtrl.text.toLowerCase().contains('firm')) {
+        if (mounted) context.go('/firm-home');
+      } else {
+        if (mounted) context.go('/individual-home');
+      }
     }
   }
 

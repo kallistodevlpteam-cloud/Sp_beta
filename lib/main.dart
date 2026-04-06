@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'features/auth/screens/login_screen.dart';
 import 'features/auth/screens/forgot_password_screen.dart';
@@ -7,12 +8,21 @@ import 'features/auth/screens/signup_selection_screen.dart';
 import 'features/auth/screens/firm_signup/basic_details_screen.dart';
 import 'features/auth/screens/individual_signup/basic_details_screen.dart';
 import 'features/auth/screens/labour_contractor_signup/basic_details_screen.dart';
+import 'features/home/screens/individual_home_screen.dart';
+import 'features/home/screens/firm_home_screen.dart';
+import 'features/hive_services/screens/hive_services_screen.dart';
+
 
 
 
 
 
 void main() {
+  WidgetsFlutterBinding.ensureInitialized();
+  SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
+    statusBarColor: Colors.transparent,
+    statusBarIconBrightness: Brightness.dark,
+  ));
   runApp(const KallistoApp());
 }
 
@@ -46,6 +56,18 @@ final GoRouter _router = GoRouter(
     GoRoute(
       path: '/labour-contractor-basic-details',
       builder: (context, state) => const LabourContractorBasicDetailsScreen(),
+    ),
+    GoRoute(
+      path: '/individual-home',
+      builder: (context, state) => const IndividualHomeScreen(),
+    ),
+    GoRoute(
+      path: '/firm-home',
+      builder: (context, state) => const FirmHomeScreen(),
+    ),
+    GoRoute(
+      path: '/hive-services',
+      builder: (context, state) => const HiveServicesScreen(),
     ),
 
 
