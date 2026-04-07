@@ -13,7 +13,6 @@ class _IndividualBasicDetailsScreenState extends State<IndividualBasicDetailsScr
   final _formKey = GlobalKey<FormState>();
   
   final _panController = TextEditingController();
-  final _emailController = TextEditingController();
   final _addressController = TextEditingController();
   
   String _serviceRadius = '0-20 KM';
@@ -22,7 +21,6 @@ class _IndividualBasicDetailsScreenState extends State<IndividualBasicDetailsScr
   @override
   void dispose() {
     _panController.dispose();
-    _emailController.dispose();
     _addressController.dispose();
     super.dispose();
   }
@@ -131,30 +129,15 @@ class _IndividualBasicDetailsScreenState extends State<IndividualBasicDetailsScr
                   ),
                 ),
                 const SizedBox(width: 24),
-                Expanded(
-                  child: AuthTextField(
-                    label: 'Email Address',
-                    hint: 'Enter your email address',
-                    controller: _emailController,
-                    keyboardType: TextInputType.emailAddress,
-                  ),
-                ),
+                const Spacer(),
               ],
             )
-          else ...[
+          else
             AuthTextField(
               label: 'PAN Number',
               hint: 'Enter your PAN number',
               controller: _panController,
             ),
-            const SizedBox(height: 20),
-            AuthTextField(
-              label: 'Email Address',
-              hint: 'Enter your email address',
-              controller: _emailController,
-              keyboardType: TextInputType.emailAddress,
-            ),
-          ],
           const SizedBox(height: 20),
 
           // ── Address ───────────────────────────

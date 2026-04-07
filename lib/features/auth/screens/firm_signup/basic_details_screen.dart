@@ -15,7 +15,6 @@ class _BasicDetailsScreenState extends State<BasicDetailsScreen> {
   final _nameController = TextEditingController();
   final _regNumController = TextEditingController();
   final _gstNumController = TextEditingController();
-  final _emailController = TextEditingController();
   final _phoneController = TextEditingController();
   final _addressController = TextEditingController();
   
@@ -27,7 +26,6 @@ class _BasicDetailsScreenState extends State<BasicDetailsScreen> {
     _nameController.dispose();
     _regNumController.dispose();
     _gstNumController.dispose();
-    _emailController.dispose();
     _phoneController.dispose();
     _addressController.dispose();
     super.dispose();
@@ -174,30 +172,15 @@ class _BasicDetailsScreenState extends State<BasicDetailsScreen> {
                   ),
                 ),
                 const SizedBox(width: 24),
-                Expanded(
-                  child: AuthTextField(
-                    label: 'Email Address',
-                    hint: 'Enter your email address',
-                    controller: _emailController,
-                    keyboardType: TextInputType.emailAddress,
-                  ),
-                ),
+                const Spacer(),
               ],
             )
-          else ...[
+          else
             AuthTextField(
               label: 'GST Number',
               hint: 'Enter your GST number',
               controller: _gstNumController,
             ),
-            const SizedBox(height: 20),
-            AuthTextField(
-              label: 'Email Address',
-              hint: 'Enter your email address',
-              controller: _emailController,
-              keyboardType: TextInputType.emailAddress,
-            ),
-          ],
           const SizedBox(height: 20),
 
           // ── Phone & Radius Row ────────────────────

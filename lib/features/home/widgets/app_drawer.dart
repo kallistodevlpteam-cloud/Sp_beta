@@ -56,7 +56,7 @@ class AppDrawer extends StatelessWidget {
                     label: 'Home',
                     isActive: activeItem == 'Home',
                     onTap: () {
-                      Navigator.pop(context);
+                      if (!isSidebar) Navigator.pop(context);
                       if (activeItem != 'Home') {
                          context.go(homeRoute);
                       }
@@ -87,6 +87,12 @@ class AppDrawer extends StatelessWidget {
                     icon: Icons.assignment_outlined,
                     label: 'Projects',
                     isActive: activeItem == 'Projects',
+                    onTap: () {
+                      if (!isSidebar) Navigator.pop(context);
+                      if (activeItem != 'Projects') {
+                        context.go('/projects');
+                      }
+                    },
                   ),
                   _navItem(
                     context,
@@ -187,7 +193,7 @@ class AppDrawer extends StatelessWidget {
           ),
         ),
         onTap: onTap ?? () {
-          Navigator.pop(context);
+          if (!isSidebar) Navigator.pop(context);
         },
         dense: true,
         contentPadding: const EdgeInsets.symmetric(horizontal: 12),

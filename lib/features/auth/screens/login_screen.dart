@@ -496,7 +496,7 @@ class _LoginForm extends StatelessWidget {
                     WidgetSpan(
                       alignment: PlaceholderAlignment.middle,
                       child: GestureDetector(
-                      onTap: () => context.push('/signup-selection'),
+                      onTap: () => context.push('/signup'),
                         child: MouseRegion(
                           cursor: SystemMouseCursors.click,
                           child: const Text(

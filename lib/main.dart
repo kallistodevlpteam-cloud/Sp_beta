@@ -11,6 +11,10 @@ import 'features/auth/screens/labour_contractor_signup/basic_details_screen.dart
 import 'features/home/screens/individual_home_screen.dart';
 import 'features/home/screens/firm_home_screen.dart';
 import 'features/hive_services/screens/hive_services_screen.dart';
+import 'features/auth/screens/signup_screen.dart';
+import 'features/projects/screens/projects_screen.dart';
+import 'features/projects/screens/project_details_screen.dart';
+import 'features/projects/screens/create_project_screen.dart';
 
 
 
@@ -40,6 +44,10 @@ final GoRouter _router = GoRouter(
     GoRoute(
       path: '/reset-password',
       builder: (context, state) => const SetNewPasswordScreen(),
+    ),
+    GoRoute(
+      path: '/signup',
+      builder: (context, state) => const SignupScreen(),
     ),
     GoRoute(
       path: '/signup-selection',
@@ -73,6 +81,18 @@ final GoRouter _router = GoRouter(
 
 
 
+    GoRoute(
+      path: '/projects',
+      builder: (context, state) => const ProjectsScreen(),
+    ),
+    GoRoute(
+      path: '/project-details',
+      builder: (context, state) => const ProjectDetailsScreen(),
+    ),
+    GoRoute(
+      path: '/create-project',
+      builder: (context, state) => const CreateProjectScreen(),
+    ),
   ],
 );
 
