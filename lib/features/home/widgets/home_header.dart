@@ -6,6 +6,7 @@ class HomeHeader extends StatelessWidget {
   final String location;
   final String? profileImageUrl;
   final bool isDesktop;
+  final Widget? trailingWidget;
 
   const HomeHeader({
     super.key,
@@ -13,6 +14,7 @@ class HomeHeader extends StatelessWidget {
     required this.location,
     this.profileImageUrl,
     this.isDesktop = false,
+    this.trailingWidget,
   });
 
   @override
@@ -28,27 +30,39 @@ class HomeHeader extends StatelessWidget {
           ),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 20),
-            child: Column(
+            child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  'Good Morning $userName!',
-                  style: const TextStyle(
-                    fontSize: 24,
-                    fontWeight: FontWeight.w800,
-                    fontFamily: 'Manrope',
-                    color: Colors.black,
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Good Morning $userName!',
+                        style: const TextStyle(
+                          fontSize: 24,
+                          fontWeight: FontWeight.w800,
+                          fontFamily: 'Manrope',
+                          color: Colors.black,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      const Text(
+                        'Welcome back to Kallisto',
+                        style: TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w400,
+                          color: Colors.grey,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-                const SizedBox(height: 4),
-                const Text(
-                  'Welcome back to Kallisto',
-                  style: TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w400,
-                    color: Colors.grey,
+                if (trailingWidget != null)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 8),
+                    child: trailingWidget!,
                   ),
-                ),
               ],
             ),
           ),
@@ -67,27 +81,39 @@ class HomeHeader extends StatelessWidget {
         const SizedBox(height: 14),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 20),
-          child: Column(
+          child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                'Good Morning $userName!',
-                style: const TextStyle(
-                  fontSize: 22,
-                  fontWeight: FontWeight.w800,
-                  fontFamily: 'Manrope',
-                  color: Colors.black,
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Good Morning $userName!',
+                      style: const TextStyle(
+                        fontSize: 22,
+                        fontWeight: FontWeight.w800,
+                        fontFamily: 'Manrope',
+                        color: Colors.black,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    const Text(
+                      'Welcome back to Kallisto',
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w400,
+                        color: Colors.grey,
+                      ),
+                    ),
+                  ],
                 ),
               ),
-              const SizedBox(height: 4),
-              const Text(
-                'Welcome back to Kallisto',
-                style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w400,
-                  color: Colors.grey,
+              if (trailingWidget != null)
+                Padding(
+                  padding: const EdgeInsets.only(top: 8),
+                  child: trailingWidget!,
                 ),
-              ),
             ],
           ),
         ),
@@ -95,3 +121,4 @@ class HomeHeader extends StatelessWidget {
     );
   }
 }
+

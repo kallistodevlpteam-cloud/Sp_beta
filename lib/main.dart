@@ -10,11 +10,13 @@ import 'features/auth/screens/individual_signup/basic_details_screen.dart';
 import 'features/auth/screens/labour_contractor_signup/basic_details_screen.dart';
 import 'features/home/screens/individual_home_screen.dart';
 import 'features/home/screens/firm_home_screen.dart';
+import 'features/home/screens/labour_contractor_home_screen.dart';
 import 'features/hive_services/screens/hive_services_screen.dart';
 import 'features/auth/screens/signup_screen.dart';
 import 'features/projects/screens/projects_screen.dart';
 import 'features/projects/screens/project_details_screen.dart';
 import 'features/projects/screens/create_project_screen.dart';
+import 'features/projects/screens/edit_project_screen.dart';
 
 
 
@@ -74,6 +76,10 @@ final GoRouter _router = GoRouter(
       builder: (context, state) => const FirmHomeScreen(),
     ),
     GoRoute(
+      path: '/labour-contractor-home',
+      builder: (context, state) => const LabourContractorHomeScreen(),
+    ),
+    GoRoute(
       path: '/hive-services',
       builder: (context, state) => const HiveServicesScreen(),
     ),
@@ -92,6 +98,10 @@ final GoRouter _router = GoRouter(
     GoRoute(
       path: '/create-project',
       builder: (context, state) => const CreateProjectScreen(),
+    ),
+    GoRoute(
+      path: '/edit-project',
+      builder: (context, state) => const EditProjectScreen(),
     ),
   ],
 );

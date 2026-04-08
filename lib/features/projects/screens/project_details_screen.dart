@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import '../../home/widgets/app_drawer.dart';
 import '../../../core/widgets/app_top_bar.dart';
+import '../widgets/edit_project_dialog.dart';
 
 class ProjectDetailsScreen extends StatefulWidget {
   const ProjectDetailsScreen({super.key});
@@ -84,9 +85,46 @@ class _ProjectDetailsScreenState extends State<ProjectDetailsScreen> {
                                         borderRadius: BorderRadius.circular(10),
                                         border: Border.all(color: const Color(0xFFF1F5F9)),
                                       ),
-                                      child: IconButton(
+                                      child: PopupMenuButton<String>(
                                         icon: const Icon(Icons.more_vert_rounded, color: Color(0xFF64748B)),
-                                        onPressed: () {},
+                                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                                        position: PopupMenuPosition.under,
+                                        onSelected: (value) {
+                                          if (value == 'edit') {
+                                            if (isWideScreen) {
+                                              showDialog(
+                                                context: context,
+                                                builder: (context) => const EditProjectDialog(),
+                                              );
+                                            } else {
+                                              context.push('/edit-project');
+                                            }
+                                          } else if (value == 'delete') {
+                                            // TODO: Handle delete logic
+                                          }
+                                        },
+                                        itemBuilder: (context) => [
+                                          const PopupMenuItem(
+                                            value: 'edit',
+                                            child: Row(
+                                              children: [
+                                                Icon(Icons.edit_outlined, size: 18, color: Color(0xFF64748B)),
+                                                SizedBox(width: 8),
+                                                Text('Edit Project', style: TextStyle(fontFamily: 'Manrope', fontWeight: FontWeight.w600)),
+                                              ],
+                                            ),
+                                          ),
+                                          const PopupMenuItem(
+                                            value: 'delete',
+                                            child: Row(
+                                              children: [
+                                                Icon(Icons.delete_outline_rounded, size: 18, color: Colors.red),
+                                                SizedBox(width: 8),
+                                                Text('Delete Project', style: TextStyle(color: Colors.red, fontFamily: 'Manrope', fontWeight: FontWeight.w600)),
+                                              ],
+                                            ),
+                                          ),
+                                        ],
                                       ),
                                     ),
                                   ],

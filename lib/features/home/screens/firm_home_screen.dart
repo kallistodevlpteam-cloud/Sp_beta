@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../widgets/home_header.dart';
+import '../widgets/firm_home_header.dart';
 import '../widgets/search_bar.dart';
 import '../widgets/hive_services.dart';
 import '../widgets/project_card.dart';
@@ -33,8 +33,8 @@ class FirmHomeScreen extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const HomeHeader(
-                userName: 'Creative Designs Ltd.',
+              const FirmHomeHeader(
+                firmName: 'Creative Designs Ltd.',
                 location: 'Kochi, Kerala',
               ),
               const HomeSearchBar(),
@@ -78,8 +78,8 @@ class FirmHomeScreen extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const HomeHeader(
-                    userName: 'Creative Designs Ltd.',
+                  const FirmHomeHeader(
+                    firmName: 'Creative Designs Ltd.',
                     location: 'Kochi, Kerala',
                     isDesktop: true,
                   ),

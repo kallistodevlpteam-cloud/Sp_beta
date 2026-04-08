@@ -224,7 +224,7 @@ class _LabourContractorBasicDetailsScreenState extends State<LabourContractorBas
               height: 52,
               child: ElevatedButton(
                 onPressed: () {
-                  // TODO: Implement next step
+                  context.pushReplacement('/labour-contractor-home');
                 },
                 style: ElevatedButton.styleFrom(
                   backgroundColor: const Color(0xFF1B1C1E),

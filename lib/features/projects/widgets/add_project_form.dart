@@ -2,12 +2,14 @@ import 'package:flutter/material.dart';
 
 class AddProjectForm extends StatefulWidget {
   final bool isDialog;
+  final bool isEdit;
   final VoidCallback? onCancel;
   final VoidCallback? onSubmit;
 
   const AddProjectForm({
     super.key,
     this.isDialog = false,
+    this.isEdit = false,
     this.onCancel,
     this.onSubmit,
   });
@@ -332,7 +334,7 @@ class _AddProjectFormState extends State<AddProjectForm> {
               padding: const EdgeInsets.symmetric(vertical: 16),
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
             ),
-            child: const Text('Add Project', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
+            child: Text(widget.isEdit ? 'Save Changes' : 'Add Project', style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
           ),
         ),
       ],

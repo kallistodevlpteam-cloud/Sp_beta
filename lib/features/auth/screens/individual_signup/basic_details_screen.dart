@@ -169,7 +169,9 @@ class _IndividualBasicDetailsScreenState extends State<IndividualBasicDetailsScr
               height: 52,
               child: ElevatedButton(
                 onPressed: () {
-                  // TODO: Implement next step
+                  if (_formKey.currentState!.validate()) {
+                    context.go('/individual-home');
+                  }
                 },
                 style: ElevatedButton.styleFrom(
                   backgroundColor: const Color(0xFF1B1C1E),

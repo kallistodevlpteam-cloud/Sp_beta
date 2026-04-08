@@ -388,7 +388,9 @@ class _BasicDetailsScreenState extends State<BasicDetailsScreen> {
               height: 52,
               child: ElevatedButton(
                 onPressed: () {
-                  // TODO: Implement next step
+                  if (_formKey.currentState!.validate()) {
+                    context.go('/firm-home');
+                  }
                 },
                 style: ElevatedButton.styleFrom(
                   backgroundColor: const Color(0xFF1B1C1E),
