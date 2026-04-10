@@ -61,71 +61,98 @@ class _LabourContractorHomeScreenState extends State<LabourContractorHomeScreen>
   }
 
   Widget _buildDesktop(BuildContext context) {
-    return Scaffold(
-      backgroundColor: const Color(0xFFFAFAFA),
-      body: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const LabourContractorDrawer(
-            activeItem: 'Home',
-            homeRoute: '/labour-contractor-home',
-            isSidebar: true,
-          ),
-          Expanded(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 20),
-              physics: const BouncingScrollPhysics(),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  HomeHeader(
-                    userName: 'Alexa',
-                    location: 'Kochi, Kerala',
-                    isDesktop: true,
-                    trailingWidget: _buildWMTFilter(),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final bool isExtraWide = constraints.maxWidth > 1200;
+        final bool isMediumDesktop = constraints.maxWidth > 1000;
+
+        return Scaffold(
+          backgroundColor: const Color(0xFFFAFAFA),
+          body: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const LabourContractorDrawer(
+                activeItem: 'Home',
+                homeRoute: '/labour-contractor-home',
+                isSidebar: true,
+              ),
+              Expanded(
+                child: SingleChildScrollView(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: isExtraWide ? 40 : 20, 
+                    vertical: 20
                   ),
-                  const SizedBox(height: 32),
-                  Row(
+                  physics: const BouncingScrollPhysics(),
+                  child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      // Left Main Content Column
-                      Expanded(
-                        flex: 7,
-                        child: Column(
+                      HomeHeader(
+                        userName: 'Alexa',
+                        location: 'Kochi, Kerala',
+                        isDesktop: true,
+                        trailingWidget: _buildWMTFilter(),
+                      ),
+                      const SizedBox(height: 32),
+                      if (isMediumDesktop)
+                        Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            _buildStatsGrid(isDesktop: true),
+                            // Left Main Content Column
+                            Expanded(
+                              flex: isExtraWide ? 5 : 4,
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  _buildStatsGrid(isDesktop: true, isExtraWide: isExtraWide),
+                                  const SizedBox(height: 24),
+                                  _buildProjectNearDeadline(isDesktop: true),
+                                  const SizedBox(height: 24),
+                                  _buildAnalyticsHistory(isDesktop: true),
+                                  const SizedBox(height: 24),
+                                  _buildTeamSection(isDesktop: true),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(width: 32),
+                            // Right Side Panel
+                            Expanded(
+                              flex: isExtraWide ? 2 : 2,
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  _buildEarningsOverview(isDesktop: true, isStacked: false),
+                                  const SizedBox(height: 24),
+                                  _buildProjectHistory(isDesktop: true),
+                                ],
+                              ),
+                            ),
+                          ],
+                        )
+                      else // Stacked layout for smaller desktop/tablet
+                        Column(
+                          children: [
+                            _buildStatsGrid(isDesktop: true, isExtraWide: false),
                             const SizedBox(height: 24),
-                            _buildProjectNearDeadline(),
+                            _buildProjectNearDeadline(isDesktop: true),
                             const SizedBox(height: 24),
-                            _buildAnalyticsHistory(),
+                            _buildEarningsOverview(isDesktop: true, isStacked: true), 
+                            const SizedBox(height: 24),
+                            _buildAnalyticsHistory(isDesktop: true),
                             const SizedBox(height: 24),
                             _buildTeamSection(isDesktop: true),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(width: 32),
-                      // Right Side Panel
-                      Expanded(
-                        flex: 3,
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            _buildEarningsOverview(isDesktop: false), // Use mobile stacked version for narrow right panel
                             const SizedBox(height: 24),
-                            _buildProjectHistory(),
+                            _buildProjectHistory(isDesktop: true),
                           ],
                         ),
-                      ),
+                      const SizedBox(height: 40),
                     ],
                   ),
-                  const SizedBox(height: 40),
-                ],
+                ),
               ),
-            ),
+            ],
           ),
-        ],
-      ),
+        );
+      }
     );
   }
 
@@ -164,52 +191,41 @@ class _LabourContractorHomeScreenState extends State<LabourContractorHomeScreen>
     );
   }
 
-  Widget _buildStatsGrid({bool isDesktop = false}) {
+  Widget _buildStatsGrid({bool isDesktop = false, bool isExtraWide = true}) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 20),
-      child: GridView.count(
-        crossAxisCount: isDesktop ? 4 : 2,
+      padding: isDesktop ? EdgeInsets.zero : const EdgeInsets.symmetric(horizontal: 20),
+      child: GridView.builder(
+        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+          crossAxisCount: isDesktop ? (isExtraWide ? 4 : 2) : 2,
+          mainAxisSpacing: 16,
+          crossAxisSpacing: 16,
+          mainAxisExtent: 135, // Fixed height permanently fixes bottom overflow
+        ),
         shrinkWrap: true,
         physics: const NeverScrollableScrollPhysics(),
-        mainAxisSpacing: 16,
-        crossAxisSpacing: 16,
-        childAspectRatio: isDesktop ? 1.4 : 0.9,
-        children: const [
-          _StatCard(
-            title: 'Total Labours',
-            count: '124',
-            trend: '+2% Past month',
-            chartColor: Color(0xFF7B61FF),
-          ),
-          _StatCard(
-            title: 'Active Labours',
-            count: '98',
-            trend: '+3% Past month',
-            chartColor: Color(0xFF4CAF50),
-          ),
-          _StatCard(
-            title: 'On Leave',
-            count: '11',
-            trend: '+2% Past month',
-            chartColor: Color(0xFFEF5350),
-          ),
-          _StatCard(
-            title: 'Leave Requests Pending',
-            count: '24',
-            trend: '+2% Past month',
-            chartColor: Color(0xFF00B0FF),
-          ),
-        ],
+        itemCount: 4,
+        itemBuilder: (context, index) {
+          switch (index) {
+            case 0:
+              return const _StatCard(title: 'Total Labours', count: '124', trend: '+2% Past month', chartColor: Color(0xFF7B61FF));
+            case 1:
+              return const _StatCard(title: 'Active Labours', count: '98', trend: '+3% Past month', chartColor: Color(0xFF4CAF50));
+            case 2:
+              return const _StatCard(title: 'On Leave', count: '11', trend: '+2% Past month', chartColor: Color(0xFFEF5350));
+            default:
+              return const _StatCard(title: 'Leave Requests Pending', count: '24', trend: '+2% Past month', chartColor: Color(0xFF00B0FF));
+          }
+        },
       ),
     );
   }
 
-  Widget _buildProjectNearDeadline() {
+  Widget _buildProjectNearDeadline({bool isDesktop = false}) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 24),
+          padding: isDesktop ? EdgeInsets.zero : const EdgeInsets.symmetric(horizontal: 24),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
@@ -233,7 +249,7 @@ class _LabourContractorHomeScreenState extends State<LabourContractorHomeScreen>
         ),
         const SizedBox(height: 16),
         Container(
-          margin: const EdgeInsets.symmetric(horizontal: 24),
+          margin: isDesktop ? EdgeInsets.zero : const EdgeInsets.symmetric(horizontal: 24),
           padding: const EdgeInsets.all(20),
           decoration: BoxDecoration(
             color: Colors.white,
@@ -366,9 +382,9 @@ class _LabourContractorHomeScreenState extends State<LabourContractorHomeScreen>
     );
   }
 
-  Widget _buildAnalyticsHistory() {
+  Widget _buildAnalyticsHistory({bool isDesktop = false}) {
     return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 24),
+      margin: isDesktop ? EdgeInsets.zero : const EdgeInsets.symmetric(horizontal: 24),
       padding: const EdgeInsets.fromLTRB(0, 20, 0, 16),
       decoration: BoxDecoration(
         color: Colors.white,
@@ -454,7 +470,7 @@ class _LabourContractorHomeScreenState extends State<LabourContractorHomeScreen>
 
   Widget _buildTeamSection({bool isDesktop = false}) {
     return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 24),
+      margin: isDesktop ? EdgeInsets.zero : const EdgeInsets.symmetric(horizontal: 24),
       padding: const EdgeInsets.fromLTRB(16, 20, 16, 16),
       decoration: BoxDecoration(
         color: Colors.white,
@@ -620,17 +636,29 @@ class _LabourContractorHomeScreenState extends State<LabourContractorHomeScreen>
           // Year column
           const Expanded(
             flex: 1,
-            child: Text('2014', style: TextStyle(color: Colors.black87, fontSize: 11, fontWeight: FontWeight.w600)),
+            child: Text('2014', 
+              style: TextStyle(color: Colors.black87, fontSize: 11, fontWeight: FontWeight.w600),
+              overflow: TextOverflow.ellipsis,
+              maxLines: 1,
+            ),
           ),
           // Wage column
           const Expanded(
             flex: 1,
-            child: Text('₹150/day', style: TextStyle(color: Colors.black87, fontSize: 11, fontWeight: FontWeight.w600)),
+            child: Text('₹150/day', 
+              style: TextStyle(color: Colors.black87, fontSize: 11, fontWeight: FontWeight.w600),
+              overflow: TextOverflow.ellipsis,
+              maxLines: 1,
+            ),
           ),
           // Location column
           const Expanded(
             flex: 1,
-            child: Text('Trivandrum,\nKerala', style: TextStyle(color: Colors.black87, fontSize: 11, fontWeight: FontWeight.w600)),
+            child: Text('Trivandrum, Kerala', 
+              style: TextStyle(color: Colors.black87, fontSize: 11, fontWeight: FontWeight.w600),
+              overflow: TextOverflow.ellipsis,
+              maxLines: 2,
+            ),
           ),
           // Services column
           Expanded(
@@ -638,8 +666,16 @@ class _LabourContractorHomeScreenState extends State<LabourContractorHomeScreen>
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text('Carpentry', style: TextStyle(color: Colors.black87, fontSize: 10, fontWeight: FontWeight.w500)),
-                const Text('Construction', style: TextStyle(color: Colors.black87, fontSize: 10, fontWeight: FontWeight.w500)),
+                const Text('Carpentry', 
+                  style: TextStyle(color: Colors.black87, fontSize: 10, fontWeight: FontWeight.w500),
+                  overflow: TextOverflow.ellipsis,
+                  maxLines: 1,
+                ),
+                const Text('Construction', 
+                  style: TextStyle(color: Colors.black87, fontSize: 10, fontWeight: FontWeight.w500),
+                  overflow: TextOverflow.ellipsis,
+                  maxLines: 1,
+                ),
                 Text('+1 more', style: TextStyle(color: Colors.grey[500], fontSize: 10)),
               ],
             ),
@@ -699,12 +735,12 @@ class _LabourContractorHomeScreenState extends State<LabourContractorHomeScreen>
           _memberInfoRow(Icons.phone_outlined, '+91 9876543210'),
           _memberInfoRow(Icons.near_me_outlined, '15 km radius'),
           const SizedBox(height: 12),
-          Row(
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
             children: [
               _skillChip('Carpentry'),
-              const SizedBox(width: 8),
               _skillChip('Construction'),
-              const SizedBox(width: 8),
               _skillChip('+1 more', isGhost: true),
             ],
           ),
@@ -763,9 +799,9 @@ class _LabourContractorHomeScreenState extends State<LabourContractorHomeScreen>
     );
   }
 
-  Widget _buildEarningsOverview({bool isDesktop = false}) {
+  Widget _buildEarningsOverview({bool isDesktop = false, bool isStacked = false}) {
     return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 24),
+      margin: (!isDesktop || isStacked) ? const EdgeInsets.symmetric(horizontal: 24) : EdgeInsets.zero,
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
         color: Colors.white,
@@ -777,7 +813,8 @@ class _LabourContractorHomeScreenState extends State<LabourContractorHomeScreen>
         children: [
           const Text('Earnings Overview', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
           const SizedBox(height: 20),
-          Row(
+          Wrap( // Replaced Row with Wrap to prevent horizontal overflow
+            crossAxisAlignment: WrapCrossAlignment.end,
             children: [
               const Text('₹1,25,000', style: TextStyle(fontSize: 24, fontWeight: FontWeight.w800)),
               Text(' / 2,40,000', style: TextStyle(fontSize: 14, color: Colors.grey[400])),
@@ -870,32 +907,32 @@ class _LabourContractorHomeScreenState extends State<LabourContractorHomeScreen>
     );
   }
 
-  Widget _buildProjectHistory() {
+  Widget _buildProjectHistory({bool isDesktop = false}) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 24),
+          padding: isDesktop ? EdgeInsets.zero : const EdgeInsets.symmetric(horizontal: 24),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text('Project History', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
+              Flexible(child: const Text('Project History', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800), overflow: TextOverflow.ellipsis)),
               TextButton(onPressed: () {}, child: const Text('View All', style: TextStyle(color: Color(0xFF7B61FF)))),
             ],
           ),
         ),
-        _historyItem('Skyline Apartments', 'Trivandrum, Kerala'),
-        _historyItem('Skyline Apartments', 'Trivandrum, Kerala'),
-        _historyItem('Skyline Appartments', 'Trivandrum, Kerala'),
-        _historyItem('Skyline Apartments', 'Trivandrum, Kerala'),
-        _historyItem('Skyline Apartments', 'Trivandrum, Kerala'),
+        _historyItem('Skyline Apartments', 'Trivandrum', isDesktop),
+        _historyItem('Skyline Apartments', 'Trivandrum', isDesktop),
+        _historyItem('Skyline Appartments', 'Trivandrum', isDesktop),
+        _historyItem('Skyline Apartments', 'Trivandrum', isDesktop),
+        _historyItem('Skyline Apartments', 'Trivandrum', isDesktop),
       ],
     );
   }
 
-  Widget _historyItem(String title, String location) {
+  Widget _historyItem(String title, String location, bool isDesktop) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(24, 0, 24, 12),
+      padding: isDesktop ? const EdgeInsets.only(bottom: 12) : const EdgeInsets.fromLTRB(24, 0, 24, 12),
       child: InkWell(
         onTap: () {
           // TODO: Navigate to project details
@@ -968,54 +1005,56 @@ class _StatCard extends StatelessWidget {
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min, // Ensure it doesn't take unnecessary space
         children: [
           Text(title, style: TextStyle(fontSize: 12, color: Colors.grey[500], fontWeight: FontWeight.w500)),
-          const Spacer(),
+          const SizedBox(height: 8), // Replaced Spacer with fixed space
           Row(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
-              Text(count, style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w800)),
+              Text(count, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800)),
               const SizedBox(width: 8),
               Expanded(
-                child: Stack(
-                  clipBehavior: Clip.none,
-                  children: [
-                    // "+2%" annotation above the chart
-                    Positioned(
-                      top: -18,
-                      right: 24, // Positioned over the chart peak
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(Icons.arrow_upward, size: 10, color: chartColor),
-                          const SizedBox(width: 1),
-                          Text(
-                            '+2%',
-                            style: TextStyle(fontSize: 10, color: chartColor, fontWeight: FontWeight.w600),
-                          ),
-                        ],
+                child: SizedBox(
+                  height: 40, // Fixed height for chart area
+                  child: Stack(
+                    clipBehavior: Clip.none,
+                    children: [
+                      // "+2%" annotation
+                      Positioned(
+                        top: -12,
+                        right: 0,
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(Icons.arrow_upward, size: 10, color: chartColor),
+                            const SizedBox(width: 1),
+                            Text(
+                              '+2%',
+                              style: TextStyle(fontSize: 10, color: chartColor, fontWeight: FontWeight.w600),
+                            ),
+                          ],
+                        ),
                       ),
-                    ),
-                    SizedBox(
-                      height: 35,
-                      width: double.infinity, // Must give it width so CustomPaint can fill it!
-                      child: CustomPaint(
-                        painter: _MiniChartPainter(color: chartColor),
+                      Positioned.fill(
+                        child: CustomPaint(
+                          painter: _MiniChartPainter(color: chartColor),
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ],
           ),
           const SizedBox(height: 12),
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
             decoration: BoxDecoration(
               color: chartColor.withOpacity(0.08),
               borderRadius: BorderRadius.circular(6),
             ),
-            child: Text(trend, style: TextStyle(fontSize: 11, color: chartColor, fontWeight: FontWeight.w700)),
+            child: Text(trend, style: TextStyle(fontSize: 10, color: chartColor, fontWeight: FontWeight.w700)),
           ),
         ],
       ),

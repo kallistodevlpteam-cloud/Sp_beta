@@ -105,6 +105,12 @@ class AppDrawer extends StatelessWidget {
                     icon: Icons.folder_shared_outlined,
                     label: 'Portfolio',
                     isActive: activeItem == 'Portfolio',
+                    onTap: () {
+                      if (!isSidebar) Navigator.pop(context);
+                      if (activeItem != 'Portfolio') {
+                        context.go('/portfolio');
+                      }
+                    },
                   ),
                 ],
               ),

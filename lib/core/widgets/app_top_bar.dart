@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-
+import 'package:go_router/go_router.dart';
 class AppTopBar extends StatelessWidget {
   final String location;
   final String? profileImageUrl;
@@ -21,7 +21,6 @@ class AppTopBar extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          // Menu Icon
           if (!isDesktop)
             Builder(
               builder: (context) => IconButton(
@@ -29,11 +28,9 @@ class AppTopBar extends StatelessWidget {
                 icon: const Icon(Icons.menu, color: Colors.black, size: 24),
               ),
             ),
-
-          if (isDesktop) const SizedBox(width: 24), 
-
+          if (isDesktop) const SizedBox(width: 24),
           _locationSelector(),
-          _actions(),
+          _actions(context),
         ],
       ),
     );
@@ -59,7 +56,7 @@ class AppTopBar extends StatelessWidget {
     );
   }
 
-  Widget _actions() {
+  Widget _actions(BuildContext context) {
     return Row(
       children: [
         Container(
@@ -81,7 +78,7 @@ class AppTopBar extends StatelessWidget {
                   width: 7,
                   height: 7,
                   decoration: const BoxDecoration(
-                    color: Color(0xFFEF4444), 
+                    color: Color(0xFFEF4444),
                     shape: BoxShape.circle,
                   ),
                 ),
@@ -90,18 +87,109 @@ class AppTopBar extends StatelessWidget {
           ),
         ),
         const SizedBox(width: 12),
-        CircleAvatar(
-          radius: 20,
-          backgroundColor: const Color(0xFFF1F5F9),
-          backgroundImage: profileImageUrl != null
-              ? NetworkImage(profileImageUrl!)
-              : const NetworkImage('https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=1974&auto=format&fit=crop'),
+        PopupMenuButton<String>(
+          offset: const Offset(0, 50),
+          position: PopupMenuPosition.under,
+          elevation: 10,
+          shadowColor: Colors.black12,
+          color: Colors.white,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          child: Row(
+            children: [
+              CircleAvatar(
+                radius: 20,
+                backgroundColor: const Color(0xFFF1F5F9),
+                backgroundImage: profileImageUrl != null
+                    ? NetworkImage(profileImageUrl!)
+                    : const NetworkImage('https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=1974&auto=format&fit=crop'),
+              ),
+              if (isDesktop) ...[
+                const SizedBox(width: 6),
+                const Icon(Icons.keyboard_arrow_down, size: 18, color: Color(0xFF64748B)),
+              ],
+            ],
+          ),
+          onSelected: (value) async {
+            if (value == 'My Profile') {
+              context.push('/profile');
+            } else if (value == 'Logout') {
+              // Handle logout safely
+              if (context.mounted) {
+                // Ignore actual backend logout for now, just clear routing
+                context.go('/login');
+              }
+            }
+          },
+          itemBuilder: (context) => [
+            PopupMenuItem(
+              enabled: false,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 8),
+                child: Row(
+                  children: [
+                    CircleAvatar(
+                      radius: 22,
+                      backgroundImage: profileImageUrl != null
+                          ? NetworkImage(profileImageUrl!)
+                          : const NetworkImage('https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=1974&auto=format&fit=crop'),
+                    ),
+                    const SizedBox(width: 12),
+                    const Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Alexa Mathew',
+                          style: TextStyle(
+                            fontFamily: 'Manrope',
+                            fontSize: 14,
+                            fontWeight: FontWeight.w700,
+                            color: Colors.black,
+                          ),
+                        ),
+                        Text(
+                          'Super Admin',
+                          style: TextStyle(
+                            fontFamily: 'Manrope',
+                            fontSize: 11,
+                            fontWeight: FontWeight.w500,
+                            color: Color(0xFF64748B),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            const PopupMenuDivider(),
+            _buildMenuItem(Icons.person_outline, 'My Profile'),
+            _buildMenuItem(Icons.help_outline, 'Help & Support'),
+            const PopupMenuDivider(),
+            _buildMenuItem(Icons.logout, 'Logout', isDestructive: true),
+          ],
         ),
-        if (isDesktop) ...[
-          const SizedBox(width: 6),
-          const Icon(Icons.keyboard_arrow_down, size: 18, color: Color(0xFF64748B)),
-        ],
       ],
+    );
+  }
+
+  PopupMenuItem<String> _buildMenuItem(IconData icon, String label, {bool isDestructive = false}) {
+    return PopupMenuItem<String>(
+      value: label,
+      child: Row(
+        children: [
+          Icon(icon, size: 20, color: isDestructive ? const Color(0xFFEF4444) : const Color(0xFF64748B)),
+          const SizedBox(width: 12),
+          Text(
+            label,
+            style: TextStyle(
+              fontFamily: 'Manrope',
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
+              color: isDestructive ? const Color(0xFFEF4444) : Colors.black,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

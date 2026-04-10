@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:provider/provider.dart';
+import '../../../../core/providers/auth_provider.dart';
 import '../../widgets/auth_text_field.dart';
 
 class BasicDetailsScreen extends StatefulWidget {
@@ -389,6 +391,7 @@ class _BasicDetailsScreenState extends State<BasicDetailsScreen> {
               child: ElevatedButton(
                 onPressed: () {
                   if (_formKey.currentState!.validate()) {
+                    Provider.of<AuthProvider>(context, listen: false).setMockUser('FIRM', _nameController.text);
                     context.go('/firm-home');
                   }
                 },

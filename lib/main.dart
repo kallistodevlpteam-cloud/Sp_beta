@@ -8,6 +8,8 @@ import 'features/auth/screens/signup_selection_screen.dart';
 import 'features/auth/screens/firm_signup/basic_details_screen.dart';
 import 'features/auth/screens/individual_signup/basic_details_screen.dart';
 import 'features/auth/screens/labour_contractor_signup/basic_details_screen.dart';
+import 'core/providers/auth_provider.dart';
+import 'core/providers/labor_provider.dart';
 import 'features/home/screens/individual_home_screen.dart';
 import 'features/home/screens/firm_home_screen.dart';
 import 'features/home/screens/labour_contractor_home_screen.dart';
@@ -17,6 +19,16 @@ import 'features/projects/screens/projects_screen.dart';
 import 'features/projects/screens/project_details_screen.dart';
 import 'features/projects/screens/create_project_screen.dart';
 import 'features/projects/screens/edit_project_screen.dart';
+import 'features/home/screens/labors_screen.dart';
+import 'package:provider/provider.dart';
+import 'core/providers/auth_provider.dart';
+import 'features/profile/screens/profile_screen.dart';
+import 'features/profile/screens/edit_profile_screen.dart';
+import 'features/portfolio/screens/portfolio_screen.dart';
+import 'features/portfolio/screens/portfolio_project_detail_screen.dart';
+import 'features/portfolio/models/portfolio_project_model.dart';
+import 'features/portfolio/screens/add_portfolio_project_screen.dart';
+import 'features/portfolio/providers/portfolio_provider.dart';
 
 
 
@@ -29,7 +41,16 @@ void main() {
     statusBarColor: Colors.transparent,
     statusBarIconBrightness: Brightness.dark,
   ));
-  runApp(const KallistoApp());
+  runApp(
+    MultiProvider(
+      providers: [
+        ChangeNotifierProvider(create: (_) => AuthProvider()),
+        ChangeNotifierProvider(create: (_) => LaborProvider()..initializeMockData()),
+        ChangeNotifierProvider(create: (_) => PortfolioProvider()),
+      ],
+      child: const KallistoApp(),
+    ),
+  );
 }
 
 final GoRouter _router = GoRouter(
@@ -83,6 +104,14 @@ final GoRouter _router = GoRouter(
       path: '/hive-services',
       builder: (context, state) => const HiveServicesScreen(),
     ),
+    GoRoute(
+      path: '/profile',
+      builder: (context, state) => const ProfileScreen(),
+    ),
+    GoRoute(
+      path: '/edit-profile',
+      builder: (context, state) => const EditProfileScreen(),
+    ),
 
 
 
@@ -102,6 +131,25 @@ final GoRouter _router = GoRouter(
     GoRoute(
       path: '/edit-project',
       builder: (context, state) => const EditProjectScreen(),
+    ),
+    GoRoute(
+      path: '/labors',
+      builder: (context, state) => const LaborsScreen(),
+    ),
+    GoRoute(
+      path: '/portfolio',
+      builder: (context, state) => const PortfolioScreen(),
+    ),
+    GoRoute(
+      path: '/portfolio-detail',
+      builder: (context, state) {
+        final project = state.extra as PortfolioProject;
+        return PortfolioProjectDetailScreen(project: project);
+      },
+    ),
+    GoRoute(
+      path: '/create-portfolio-project',
+      builder: (context, state) => const AddPortfolioProjectScreen(),
     ),
   ],
 );

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:provider/provider.dart';
+import '../../../../core/providers/auth_provider.dart';
 import '../../widgets/auth_text_field.dart';
 
 class LabourContractorBasicDetailsScreen extends StatefulWidget {
@@ -224,6 +226,7 @@ class _LabourContractorBasicDetailsScreenState extends State<LabourContractorBas
               height: 52,
               child: ElevatedButton(
                 onPressed: () {
+                  Provider.of<AuthProvider>(context, listen: false).setMockUser('LABOUR_CONTRACTOR', _nameController.text);
                   context.pushReplacement('/labour-contractor-home');
                 },
                 style: ElevatedButton.styleFrom(

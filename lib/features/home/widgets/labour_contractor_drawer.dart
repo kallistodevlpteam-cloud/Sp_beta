@@ -88,7 +88,7 @@ class LabourContractorDrawer extends StatelessWidget {
                     label: 'Projects',
                     isActive: activeItem == 'Projects',
                   ),
-                  _navItem(
+                   _navItem(
                     context,
                     icon: Icons.account_balance_wallet_outlined,
                     label: 'Finance',
@@ -100,11 +100,18 @@ class LabourContractorDrawer extends StatelessWidget {
                     label: 'Portfolio',
                     isActive: activeItem == 'Portfolio',
                   ),
+
                   _navItem(
                     context,
                     icon: Icons.engineering_outlined,
                     label: 'Labors',
                     isActive: activeItem == 'Labors',
+                    onTap: () {
+                      if (!isSidebar) Navigator.pop(context);
+                      if (activeItem != 'Labors') {
+                        context.go('/labors');
+                      }
+                    },
                   ),
                 ],
               ),

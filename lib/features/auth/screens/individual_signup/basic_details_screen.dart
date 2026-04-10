@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:provider/provider.dart';
+import '../../../../core/providers/auth_provider.dart';
 import '../../widgets/auth_text_field.dart';
 
 class IndividualBasicDetailsScreen extends StatefulWidget {
@@ -170,6 +172,7 @@ class _IndividualBasicDetailsScreenState extends State<IndividualBasicDetailsScr
               child: ElevatedButton(
                 onPressed: () {
                   if (_formKey.currentState!.validate()) {
+                    Provider.of<AuthProvider>(context, listen: false).setMockUser('INDIVIDUAL', 'Alexa Mathew');
                     context.go('/individual-home');
                   }
                 },

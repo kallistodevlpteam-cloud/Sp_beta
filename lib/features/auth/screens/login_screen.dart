@@ -4,6 +4,8 @@ import '../widgets/auth_text_field.dart';
 import '../widgets/social_login_buttons.dart';
 import '../widgets/auth_right_panel.dart';
 import '../widgets/login_loading_overlay.dart';
+import 'package:provider/provider.dart';
+import '../../../core/providers/auth_provider.dart';
 
 
 // ─────────────────────────────────────────────
@@ -54,14 +56,45 @@ class _LoginScreenState extends State<LoginScreen> {
 
   Future<void> _handleLogin() async {
     if (_formKey.currentState!.validate()) {
-      setState(() => _isLoading = true);
-      await Future.delayed(const Duration(seconds: 2));
-      setState(() => _isLoading = false);
+      final authProvider = context.read<AuthProvider>();
       
-      if (_emailCtrl.text.toLowerCase().contains('firm')) {
-        if (mounted) context.go('/firm-home');
+      final result = await authProvider.login(
+        _emailCtrl.text.trim(), 
+        _passwordCtrl.text
+      );
+      
+      if (result['success']) {
+        if (mounted) {
+          final role = authProvider.user?.role ?? 'INDIVIDUAL';
+          if (role == 'FIRM') {
+            context.go('/firm-home');
+          } else {
+            context.go('/individual-home');
+          }
+        }
       } else {
-        if (mounted) context.go('/individual-home');
+        // Handle Error (Fall back to mock behavior for now )
+        if (mounted) {
+           ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text('Login failed: ${result['error']}'),
+              backgroundColor: Colors.redAccent,
+            ),
+          );
+
+          // NOTE: leaving the demo navigation here so app still works 
+          final emailStr = _emailCtrl.text.toLowerCase();
+          if (emailStr.contains('firm')) {
+            authProvider.setMockUser('FIRM', 'Kallisto Enterprise');
+            context.go('/firm-home');
+          } else if (emailStr.contains('contractor')) {
+            authProvider.setMockUser('LABOUR_CONTRACTOR', 'Alexa Mathew');
+            context.go('/labour-contractor-home');
+          } else {
+            authProvider.setMockUser('INDIVIDUAL', 'Alexa Mathew');
+            context.go('/individual-home');
+          }
+        }
       }
     }
   }
