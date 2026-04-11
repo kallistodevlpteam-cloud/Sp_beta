@@ -4,12 +4,14 @@ class AppTopBar extends StatelessWidget {
   final String location;
   final String? profileImageUrl;
   final bool isDesktop;
+  final VoidCallback? onMenuPressed;
 
   const AppTopBar({
     super.key,
     required this.location,
     this.profileImageUrl,
     this.isDesktop = false,
+    this.onMenuPressed,
   });
 
   @override
@@ -22,11 +24,9 @@ class AppTopBar extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           if (!isDesktop)
-            Builder(
-              builder: (context) => IconButton(
-                onPressed: () => Scaffold.of(context).openDrawer(),
-                icon: const Icon(Icons.menu, color: Colors.black, size: 24),
-              ),
+            IconButton(
+              onPressed: onMenuPressed ?? () => Scaffold.of(context).openDrawer(),
+              icon: const Icon(Icons.menu, color: Colors.black, size: 24),
             ),
           if (isDesktop) const SizedBox(width: 24),
           _locationSelector(),

@@ -20,15 +20,24 @@ import 'features/projects/screens/project_details_screen.dart';
 import 'features/projects/screens/create_project_screen.dart';
 import 'features/projects/screens/edit_project_screen.dart';
 import 'features/home/screens/labors_screen.dart';
+import 'features/home/screens/labor_detail_screen.dart';
+import 'features/home/screens/contractor_hub_screen.dart';
 import 'package:provider/provider.dart';
 import 'core/providers/auth_provider.dart';
 import 'features/profile/screens/profile_screen.dart';
 import 'features/profile/screens/edit_profile_screen.dart';
+import 'features/kallisto_hub/screens/kallisto_hub_screen.dart';
+import 'features/kallisto_hub/screens/product_detail_screen.dart';
+import 'features/kallisto_hub/screens/order_placement_screen.dart';
+import 'features/kallisto_hub/screens/boq_detail_screen.dart';
+import 'features/kallisto_hub/screens/cart_screen.dart';
 import 'features/portfolio/screens/portfolio_screen.dart';
 import 'features/portfolio/screens/portfolio_project_detail_screen.dart';
 import 'features/portfolio/models/portfolio_project_model.dart';
 import 'features/portfolio/screens/add_portfolio_project_screen.dart';
 import 'features/portfolio/providers/portfolio_provider.dart';
+import 'features/kallisto_hub/providers/hub_provider.dart';
+import 'core/providers/project_provider.dart';
 
 
 
@@ -47,6 +56,8 @@ void main() {
         ChangeNotifierProvider(create: (_) => AuthProvider()),
         ChangeNotifierProvider(create: (_) => LaborProvider()..initializeMockData()),
         ChangeNotifierProvider(create: (_) => PortfolioProvider()),
+        ChangeNotifierProvider(create: (_) => HubProvider()),
+        ChangeNotifierProvider(create: (_) => ProjectProvider()),
       ],
       child: const KallistoApp(),
     ),
@@ -112,6 +123,42 @@ final GoRouter _router = GoRouter(
       path: '/edit-profile',
       builder: (context, state) => const EditProfileScreen(),
     ),
+    GoRoute(
+      path: '/kallisto-hub',
+      builder: (context, state) {
+        final initialTab = state.uri.queryParameters['tab'];
+        return KallistoHubScreen(initialTab: initialTab);
+      },
+    ),
+    GoRoute(
+      path: '/contractor-hub',
+      builder: (context, state) => const ContractorHubScreen(),
+    ),
+    GoRoute(
+      path: '/cart',
+      builder: (context, state) => const CartScreen(),
+    ),
+    GoRoute(
+      path: '/product-detail',
+      builder: (context, state) {
+        final product = state.extra as Map<String, String>? ?? {};
+        return ProductDetailScreen(product: product);
+      },
+    ),
+    GoRoute(
+      path: '/order-placement',
+      builder: (context, state) {
+        final product = state.extra as Map<String, String>? ?? {};
+        return OrderPlacementScreen(product: product);
+      },
+    ),
+    GoRoute(
+      path: '/boq-detail',
+      builder: (context, state) {
+        final boq = state.extra as Map<String, dynamic>? ?? {};
+        return BOQDetailScreen(boq: boq);
+      },
+    ),
 
 
 
@@ -135,6 +182,13 @@ final GoRouter _router = GoRouter(
     GoRoute(
       path: '/labors',
       builder: (context, state) => const LaborsScreen(),
+    ),
+    GoRoute(
+      path: '/labor-detail',
+      builder: (context, state) {
+        final labor = state.extra as Map<String, dynamic>? ?? {};
+        return LaborDetailScreen(labor: labor);
+      },
     ),
     GoRoute(
       path: '/portfolio',

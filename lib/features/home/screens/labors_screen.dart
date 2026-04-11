@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import '../../home/widgets/labour_contractor_drawer.dart';
 import '../../../core/widgets/app_top_bar.dart';
 import 'add_labor_screen.dart';
@@ -31,6 +32,22 @@ class Labor {
     required this.imageUrl,
     this.isActive = true,
   });
+
+  Map<String, dynamic> toMap() {
+    return {
+      'id': id,
+      'name': name,
+      'phone': phone,
+      'location': location,
+      'altPhone': altPhone,
+      'radius': radius,
+      'skills': skills,
+      'rate': rate,
+      'joinedYear': joinedYear,
+      'imageUrl': imageUrl,
+      'isActive': isActive,
+    };
+  }
 }
 
 class LaborsScreen extends StatefulWidget {
@@ -403,29 +420,35 @@ class _LaborsScreenState extends State<LaborsScreen> {
               ...labors.asMap().entries.map((entry) {
                 final i = entry.key;
                 final labor = entry.value;
-                return Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
-                  decoration: const BoxDecoration(border: Border(top: BorderSide(color: Color(0xFFEEEEEE)))),
-                  child: Row(
-                    children: [
-                      _cellText('${i + 1}', 60),
-                      SizedBox(
-                        width: 200,
-                        child: Row(
-                          children: [
-                            _avatarIcon(32),
-                            const SizedBox(width: 12),
-                            Expanded(child: _nameAndPhone(labor)),
-                          ],
-                        ),
+                return MouseRegion(
+                  cursor: SystemMouseCursors.click,
+                  child: GestureDetector(
+                    onTap: () => context.push('/labor-detail', extra: labor.toMap()),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
+                      decoration: const BoxDecoration(border: Border(top: BorderSide(color: Color(0xFFEEEEEE)))),
+                      child: Row(
+                        children: [
+                          _cellText('${i + 1}', 60),
+                          SizedBox(
+                            width: 200,
+                            child: Row(
+                              children: [
+                                _avatarIcon(32),
+                                const SizedBox(width: 12),
+                                Expanded(child: _nameAndPhone(labor)),
+                              ],
+                            ),
+                          ),
+                          _cellText(labor.joinedYear, 150),
+                          _cellText(labor.rate, 120),
+                          _cellText(labor.location, 180),
+                          _cellText(labor.radius, 150),
+                          SizedBox(width: 150, child: _skillsList(labor.skills)),
+                          _actionIcons(context, labor),
+                        ],
                       ),
-                      _cellText(labor.joinedYear, 150),
-                      _cellText(labor.rate, 120),
-                      _cellText(labor.location, 180),
-                      _cellText(labor.radius, 150),
-                      SizedBox(width: 150, child: _skillsList(labor.skills)),
-                      _actionIcons(context, labor),
-                    ],
+                    ),
                   ),
                 );
               }),
@@ -487,7 +510,13 @@ class _LaborsScreenState extends State<LaborsScreen> {
       width: 100,
       child: Row(
         children: [
-          Icon(Icons.visibility_outlined, size: 18, color: Colors.grey[400]),
+          MouseRegion(
+            cursor: SystemMouseCursors.click,
+            child: GestureDetector(
+              onTap: () => context.push('/labor-detail', extra: labor.toMap()),
+              child: Icon(Icons.visibility_outlined, size: 18, color: Colors.grey[400]),
+            ),
+          ),
           const SizedBox(width: 12),
           MouseRegion(
             cursor: SystemMouseCursors.click,
@@ -517,84 +546,87 @@ class _LaborCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      margin: const EdgeInsets.only(bottom: 16),
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFEEEEEE)),
-      ),
-      child: Column(
-        children: [
-          Row(
-            children: [
-              Container(
-                height: 56,
-                width: 56,
-                decoration: BoxDecoration(color: const Color(0xFFF3E8FF), borderRadius: BorderRadius.circular(8)),
-                child: const Center(child: Icon(Icons.person, size: 28, color: Color(0xFF421D5E))),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Flexible(child: Text(labor.name, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15), overflow: TextOverflow.ellipsis)),
-                        const SizedBox(width: 4),
-                        Text('(#${labor.id})', style: const TextStyle(fontSize: 12, color: Color(0xFF717182))),
-                        const Spacer(),
-                        Builder(
-                          builder: (context) => MouseRegion(
-                            cursor: SystemMouseCursors.click,
-                            child: GestureDetector(
-                              onTap: () {
-                                final isWide = MediaQuery.of(context).size.width > 600;
-                                AddLaborDialog.show(context, isWide, labor: labor);
-                              },
-                              child: Icon(Icons.edit_outlined, size: 18, color: Colors.grey[400]),
+    return GestureDetector(
+      onTap: () => context.push('/labor-detail', extra: labor.toMap()),
+      child: Container(
+        margin: const EdgeInsets.only(bottom: 16),
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: const Color(0xFFEEEEEE)),
+        ),
+        child: Column(
+          children: [
+            Row(
+              children: [
+                Container(
+                  height: 56,
+                  width: 56,
+                  decoration: BoxDecoration(color: const Color(0xFFF3E8FF), borderRadius: BorderRadius.circular(8)),
+                  child: const Center(child: Icon(Icons.person, size: 28, color: Color(0xFF421D5E))),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Flexible(child: Text(labor.name, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15), overflow: TextOverflow.ellipsis)),
+                          const SizedBox(width: 4),
+                          Text('(#${labor.id})', style: const TextStyle(fontSize: 12, color: Color(0xFF717182))),
+                          const Spacer(),
+                          Builder(
+                            builder: (context) => MouseRegion(
+                              cursor: SystemMouseCursors.click,
+                              child: GestureDetector(
+                                onTap: () {
+                                  final isWide = MediaQuery.of(context).size.width > 600;
+                                  AddLaborDialog.show(context, isWide, labor: labor);
+                                },
+                                child: Icon(Icons.edit_outlined, size: 18, color: Colors.grey[400]),
+                              ),
                             ),
                           ),
-                        ),
-                        const SizedBox(width: 12),
-                        MouseRegion(
-                          cursor: SystemMouseCursors.click,
-                          child: GestureDetector(
-                            onTap: onDelete,
-                            child: Icon(Icons.delete_outline, size: 18, color: Colors.red[300]),
+                          const SizedBox(width: 12),
+                          MouseRegion(
+                            cursor: SystemMouseCursors.click,
+                            child: GestureDetector(
+                              onTap: onDelete,
+                              child: Icon(Icons.delete_outline, size: 18, color: Colors.red[300]),
+                            ),
                           ),
-                        ),
-                      ],
-                    ),
-                    Text(labor.phone, style: const TextStyle(color: Color(0xFF717182), fontSize: 13)),
-                  ],
+                        ],
+                      ),
+                      Text(labor.phone, style: const TextStyle(color: Color(0xFF717182), fontSize: 13)),
+                    ],
+                  ),
                 ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 16),
-          _infoRow(Icons.location_on_outlined, labor.location),
-          const SizedBox(height: 8),
-          _infoRow(Icons.phone_outlined, labor.altPhone),
-          const SizedBox(height: 8),
-          _infoRow(Icons.anchor_rounded, labor.radius),
-          const SizedBox(height: 16),
-          Row(
-            children: labor.skills.take(3).map((s) => _skillTag(s)).toList(),
-          ),
-          const SizedBox(height: 16),
-          const Divider(height: 1),
-          const SizedBox(height: 16),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              _bottomStat(Icons.timer_outlined, labor.rate),
-              _bottomStat(Icons.calendar_today_outlined, 'Since ${labor.joinedYear}'),
-            ],
-          ),
-        ],
+              ],
+            ),
+            const SizedBox(height: 16),
+            _infoRow(Icons.location_on_outlined, labor.location),
+            const SizedBox(height: 8),
+            _infoRow(Icons.phone_outlined, labor.altPhone),
+            const SizedBox(height: 8),
+            _infoRow(Icons.anchor_rounded, labor.radius),
+            const SizedBox(height: 16),
+            Row(
+              children: labor.skills.take(3).map((s) => _skillTag(s)).toList(),
+            ),
+            const SizedBox(height: 16),
+            const Divider(height: 1),
+            const SizedBox(height: 16),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                _bottomStat(Icons.timer_outlined, labor.rate),
+                _bottomStat(Icons.calendar_today_outlined, 'Since ${labor.joinedYear}'),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }

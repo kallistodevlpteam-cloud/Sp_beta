@@ -81,6 +81,12 @@ class LabourContractorDrawer extends StatelessWidget {
                         fontFamily: 'Manrope',
                       ),
                     ),
+                    onTap: () {
+                      if (!isSidebar) Navigator.pop(context);
+                      if (activeItem != 'Kallisto Hub') {
+                        context.go('/contractor-hub');
+                      }
+                    },
                   ),
                   _navItem(
                     context,

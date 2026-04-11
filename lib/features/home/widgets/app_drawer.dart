@@ -72,15 +72,30 @@ class AppDrawer extends StatelessWidget {
                     context,
                     label: 'Kallisto Hub',
                     isActive: activeItem == 'Kallisto Hub',
-                    customIcon: Text(
-                      'K',
-                      style: TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.w900,
-                        color: activeItem == 'Kallisto Hub' ? const Color(0xFF421D5E) : const Color(0xFF4A5565),
-                        fontFamily: 'Manrope',
+                    customIcon: Container(
+                      width: 20,
+                      height: 20,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        color: activeItem == 'Kallisto Hub' ? const Color(0xFF421D5E) : Colors.transparent,
+                        borderRadius: BorderRadius.circular(4),
+                      ),
+                      child: Text(
+                        'K',
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w900,
+                          color: activeItem == 'Kallisto Hub' ? Colors.white : const Color(0xFF4A5565),
+                          fontFamily: 'Manrope',
+                        ),
                       ),
                     ),
+                    onTap: () {
+                      if (!isSidebar) Navigator.pop(context);
+                      if (activeItem != 'Kallisto Hub') {
+                        context.go('/kallisto-hub');
+                      }
+                    },
                   ),
                   _navItem(
                     context,
@@ -203,13 +218,16 @@ class AppDrawer extends StatelessWidget {
         },
         dense: true,
         contentPadding: const EdgeInsets.symmetric(horizontal: 12),
-        trailing: isActive 
+        trailing: isActive && isSidebar
           ? Container(
-              width: 4,
-              height: 20,
+              width: 3,
+              height: 24,
               decoration: BoxDecoration(
                 color: const Color(0xFF421D5E),
-                borderRadius: BorderRadius.circular(2),
+                borderRadius: const BorderRadius.only(
+                  topLeft: Radius.circular(2),
+                  bottomLeft: Radius.circular(2),
+                ),
               ),
             )
           : null,
