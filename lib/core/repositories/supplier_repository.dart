@@ -1,5 +1,6 @@
 import '../models/supplier_model.dart';
 import '../network/api_client.dart';
+import '../network/api_endpoints.dart';
 
 class SupplierRepository {
   final ApiClient _apiClient;
@@ -10,7 +11,8 @@ class SupplierRepository {
   /// Fetch all suppliers — falls back to mock data if the backend is unavailable
   Future<List<Supplier>> fetchSuppliers() async {
     try {
-      return await _apiClient.getSuppliers();
+      final response = await _apiClient.dio.get(ApiEndpoints.suppliers);
+      return (response.data as List).map((e) => Supplier.fromJson(e)).toList();
     } catch (_) {
       // Backend not available — return mock data for development
       return _mockSuppliers();

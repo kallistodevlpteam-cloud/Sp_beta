@@ -1,11 +1,10 @@
 import 'package:dio/dio.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../models/supplier_model.dart';
+import 'api_endpoints.dart';
 
 class ApiClient {
-  // TODO: Replace with your actual backend URL when ready
-  // e.g. 'http://localhost:5000/api' for local dev
-  static const String baseUrl = 'http://localhost:5000/api';
+  static const String baseUrl = ApiEndpoints.baseUrl;
 
   late Dio dio;
 

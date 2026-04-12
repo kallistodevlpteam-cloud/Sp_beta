@@ -5,7 +5,8 @@ import '../../../../core/providers/auth_provider.dart';
 import '../../widgets/auth_text_field.dart';
 
 class BasicDetailsScreen extends StatefulWidget {
-  const BasicDetailsScreen({super.key});
+  final Map<String, dynamic> signupData;
+  const BasicDetailsScreen({super.key, required this.signupData});
 
   @override
   State<BasicDetailsScreen> createState() => _BasicDetailsScreenState();
@@ -389,10 +390,34 @@ class _BasicDetailsScreenState extends State<BasicDetailsScreen> {
               width: 160,
               height: 52,
               child: ElevatedButton(
-                onPressed: () {
+                onPressed: () async {
                   if (_formKey.currentState!.validate()) {
-                    Provider.of<AuthProvider>(context, listen: false).setMockUser('FIRM', _nameController.text);
-                    context.go('/firm-home');
+                    final auth = Provider.of<AuthProvider>(context, listen: false);
+                    
+                    final fullData = Map<String, dynamic>.from(widget.signupData);
+                    fullData.addAll({
+                      'organisationName': _nameController.text.trim(),
+                      'organisationType': 'Architect Office', // Default or add dropdown
+                      'registrationNumber': _regNumController.text.trim(),
+                      'gstNumber': _gstNumController.text.trim(),
+                      'contactNumber': fullData['contactNumber'] ?? _phoneController.text.trim(),
+                      'serviceRadius': _serviceRadius,
+                      'officeAddress': _addressController.text.trim(),
+                      'yearOfEstablishment': 2024, // Add year picker if needed
+                      'panNumber': 'ABCDE1234F', // Placeholder or add field
+                    });
+
+                    final result = await auth.registerAndOnboard(fullData);
+
+                    if (!context.mounted) return;
+
+                    if (result['success']) {
+                      context.go('/firm-home');
+                    } else {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(content: Text(result['error'] ?? 'Registration failed')),
+                      );
+                    }
                   }
                 },
                 style: ElevatedButton.styleFrom(

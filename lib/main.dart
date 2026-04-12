@@ -88,19 +88,31 @@ final GoRouter _router = GoRouter(
     ),
     GoRoute(
       path: '/signup-selection',
-      builder: (context, state) => const SignupSelectionScreen(),
+      builder: (context, state) {
+        final data = state.extra as Map<String, dynamic>? ?? {};
+        return SignupSelectionScreen(signupData: data);
+      },
     ),
     GoRoute(
       path: '/firm-basic-details',
-      builder: (context, state) => const BasicDetailsScreen(),
+      builder: (context, state) {
+        final data = state.extra as Map<String, dynamic>? ?? {};
+        return BasicDetailsScreen(signupData: data);
+      },
     ),
     GoRoute(
       path: '/individual-basic-details',
-      builder: (context, state) => const IndividualBasicDetailsScreen(),
+      builder: (context, state) {
+        final data = state.extra as Map<String, dynamic>? ?? {};
+        return IndividualBasicDetailsScreen(signupData: data);
+      },
     ),
     GoRoute(
       path: '/labour-contractor-basic-details',
-      builder: (context, state) => const LabourContractorBasicDetailsScreen(),
+      builder: (context, state) {
+        final data = state.extra as Map<String, dynamic>? ?? {};
+        return LabourContractorBasicDetailsScreen(signupData: data);
+      },
     ),
     GoRoute(
       path: '/individual-home',

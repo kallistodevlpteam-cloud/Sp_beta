@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/network/api_client.dart';
 import '../../../core/models/supplier_model.dart';
 import '../../../core/repositories/supplier_repository.dart';
 
@@ -8,7 +9,7 @@ class SupplierProvider extends ChangeNotifier {
   final SupplierRepository _repository;
 
   SupplierProvider({SupplierRepository? repository})
-      : _repository = repository ?? SupplierRepository();
+      : _repository = repository ?? SupplierRepository(apiClient: ApiClient());
 
   List<Supplier> _suppliers = [];
   SupplierStatus _status = SupplierStatus.initial;

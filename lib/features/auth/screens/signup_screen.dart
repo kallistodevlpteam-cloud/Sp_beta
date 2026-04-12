@@ -15,8 +15,12 @@ class _SignupScreenState extends State<SignupScreen> {
   final _emailCtrl = TextEditingController();
   final _passwordCtrl = TextEditingController();
   final _confirmPasswordCtrl = TextEditingController();
+  final _nameCtrl = TextEditingController();
+  final _phoneCtrl = TextEditingController();
   
   final _emailFocus = FocusNode();
+  final _nameFocus = FocusNode();
+  final _phoneFocus = FocusNode();
   final _passwordFocus = FocusNode();
   final _confirmPasswordFocus = FocusNode();
 
@@ -25,7 +29,11 @@ class _SignupScreenState extends State<SignupScreen> {
     _emailCtrl.dispose();
     _passwordCtrl.dispose();
     _confirmPasswordCtrl.dispose();
+    _nameCtrl.dispose();
+    _phoneCtrl.dispose();
     _emailFocus.dispose();
+    _nameFocus.dispose();
+    _phoneFocus.dispose();
     _passwordFocus.dispose();
     _confirmPasswordFocus.dispose();
     super.dispose();
@@ -33,7 +41,16 @@ class _SignupScreenState extends State<SignupScreen> {
 
   void _handleSignup() {
     if (_formKey.currentState!.validate()) {
-      context.push('/signup-selection');
+      context.push(
+        '/signup-selection',
+        extra: {
+          'email': _emailCtrl.text.trim(),
+          'password': _passwordCtrl.text.trim(),
+          'confirmPassword': _confirmPasswordCtrl.text.trim(),
+          'fullName': _nameCtrl.text.trim(),
+          'contactNumber': _phoneCtrl.text.trim(),
+        },
+      );
     }
   }
 
@@ -55,9 +72,13 @@ class _SignupScreenState extends State<SignupScreen> {
                         child: _SignupForm(
                           formKey: _formKey,
                           emailCtrl: _emailCtrl,
+                          nameCtrl: _nameCtrl,
+                          phoneCtrl: _phoneCtrl,
                           passwordCtrl: _passwordCtrl,
                           confirmPasswordCtrl: _confirmPasswordCtrl,
                           emailFocus: _emailFocus,
+                          nameFocus: _nameFocus,
+                          phoneFocus: _phoneFocus,
                           passwordFocus: _passwordFocus,
                           confirmPasswordFocus: _confirmPasswordFocus,
                           onSignup: _handleSignup,
@@ -79,9 +100,13 @@ class _SignupScreenState extends State<SignupScreen> {
                   child: _SignupForm(
                     formKey: _formKey,
                     emailCtrl: _emailCtrl,
+                    nameCtrl: _nameCtrl,
+                    phoneCtrl: _phoneCtrl,
                     passwordCtrl: _passwordCtrl,
                     confirmPasswordCtrl: _confirmPasswordCtrl,
                     emailFocus: _emailFocus,
+                    nameFocus: _nameFocus,
+                    phoneFocus: _phoneFocus,
                     passwordFocus: _passwordFocus,
                     confirmPasswordFocus: _confirmPasswordFocus,
                     onSignup: _handleSignup,
@@ -98,17 +123,21 @@ class _SignupScreenState extends State<SignupScreen> {
 
 class _SignupForm extends StatelessWidget {
   final GlobalKey<FormState> formKey;
-  final TextEditingController emailCtrl, passwordCtrl, confirmPasswordCtrl;
-  final FocusNode emailFocus, passwordFocus, confirmPasswordFocus;
+  final TextEditingController emailCtrl, nameCtrl, phoneCtrl, passwordCtrl, confirmPasswordCtrl;
+  final FocusNode emailFocus, nameFocus, phoneFocus, passwordFocus, confirmPasswordFocus;
   final VoidCallback onSignup;
   final bool isDesktop;
 
   const _SignupForm({
     required this.formKey,
     required this.emailCtrl,
+    required this.nameCtrl,
+    required this.phoneCtrl,
     required this.passwordCtrl,
     required this.confirmPasswordCtrl,
     required this.emailFocus,
+    required this.nameFocus,
+    required this.phoneFocus,
     required this.passwordFocus,
     required this.confirmPasswordFocus,
     required this.onSignup,
@@ -151,11 +180,21 @@ class _SignupForm extends StatelessWidget {
           const SizedBox(height: 40),
           
           AuthTextField(
+            label: 'Full Name',
+            hint: 'Enter your full name',
+            controller: nameCtrl,
+            focusNode: nameFocus,
+            nextFocusNode: emailFocus,
+            validator: (v) => (v == null || v.isEmpty) ? 'Please enter your name' : null,
+          ),
+          const SizedBox(height: 20),
+
+          AuthTextField(
             label: 'Email Address',
             hint: 'you@example.com',
             controller: emailCtrl,
             focusNode: emailFocus,
-            nextFocusNode: passwordFocus,
+            nextFocusNode: phoneFocus,
             keyboardType: TextInputType.emailAddress,
             validator: (v) {
               if (v == null || v.isEmpty) return 'Please enter your email';
@@ -163,6 +202,22 @@ class _SignupForm extends StatelessWidget {
               return null;
             },
           ),
+          const SizedBox(height: 20),
+
+          AuthTextField(
+            label: 'Contact Number',
+            hint: 'Enter your phone number',
+            controller: phoneCtrl,
+            focusNode: phoneFocus,
+            nextFocusNode: passwordFocus,
+            keyboardType: TextInputType.phone,
+            validator: (v) {
+              if (v == null || v.isEmpty) return 'Please enter your contact number';
+              if (v.length < 10) return 'Invalid phone number';
+              return null;
+            },
+          ),
+          const SizedBox(height: 20),
           const SizedBox(height: 20),
           
           AuthTextField(

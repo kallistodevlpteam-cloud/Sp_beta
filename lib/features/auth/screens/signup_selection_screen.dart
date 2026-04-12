@@ -3,7 +3,8 @@ import 'package:go_router/go_router.dart';
 
 
 class SignupSelectionScreen extends StatefulWidget {
-  const SignupSelectionScreen({super.key});
+  final Map<String, dynamic> signupData;
+  const SignupSelectionScreen({super.key, required this.signupData});
 
   @override
   State<SignupSelectionScreen> createState() => _SignupSelectionScreenState();
@@ -123,17 +124,21 @@ class _SignupSelectionScreenState extends State<SignupSelectionScreen> {
                 width: double.infinity,
                 height: 52,
                 child: ElevatedButton(
-                  onPressed: _selectedIndex != -1
-                      ? () {
-                          if (_selectedIndex == 0) {
-                            context.push('/individual-basic-details');
-                          } else if (_selectedIndex == 1) {
-                            context.push('/firm-basic-details');
-                          } else if (_selectedIndex == 2) {
-                            context.push('/labour-contractor-basic-details');
-                          }
-                        }
-                      : null,
+                onPressed: _selectedIndex != -1
+                    ? () {
+                        final data = Map<String, dynamic>.from(widget.signupData);
+                    if (_selectedIndex == 0) {
+                      data['role'] = 'sp_professional';
+                      context.push('/individual-basic-details', extra: data);
+                    } else if (_selectedIndex == 1) {
+                      data['role'] = 'sp_organisation';
+                      context.push('/firm-basic-details', extra: data);
+                    } else if (_selectedIndex == 2) {
+                      data['role'] = 'sp_contractor';
+                      context.push('/labour-contractor-basic-details', extra: data);
+                    }
+                      }
+                    : null,
                   style: ElevatedButton.styleFrom(
                     backgroundColor: const Color(0xFF1B1C1E),
                     foregroundColor: Colors.white,

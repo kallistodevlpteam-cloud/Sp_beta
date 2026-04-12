@@ -5,7 +5,8 @@ import '../../../../core/providers/auth_provider.dart';
 import '../../widgets/auth_text_field.dart';
 
 class LabourContractorBasicDetailsScreen extends StatefulWidget {
-  const LabourContractorBasicDetailsScreen({super.key});
+  final Map<String, dynamic> signupData;
+  const LabourContractorBasicDetailsScreen({super.key, required this.signupData});
 
   @override
   State<LabourContractorBasicDetailsScreen> createState() => _LabourContractorBasicDetailsScreenState();
@@ -225,9 +226,32 @@ class _LabourContractorBasicDetailsScreenState extends State<LabourContractorBas
               width: 160,
               height: 52,
               child: ElevatedButton(
-                onPressed: () {
-                  Provider.of<AuthProvider>(context, listen: false).setMockUser('LABOUR_CONTRACTOR', _nameController.text);
-                  context.pushReplacement('/labour-contractor-home');
+                onPressed: () async {
+                  if (_formKey.currentState!.validate()) {
+                    final auth = Provider.of<AuthProvider>(context, listen: false);
+                    
+                    final fullData = Map<String, dynamic>.from(widget.signupData);
+                    fullData.addAll({
+                      'contractorName': _nameController.text.trim(),
+                      'contactNumber': fullData['contactNumber'] ?? '9000000000',
+                      'accountNumber': _accNumController.text.trim(),
+                      'workingSince': int.tryParse(_yearController.text) ?? 2020,
+                      'serviceRadius': _serviceRadius,
+                      'location': _locationController.text.trim(),
+                    });
+
+                    final result = await auth.registerAndOnboard(fullData);
+
+                    if (!context.mounted) return;
+
+                    if (result['success']) {
+                      context.pushReplacement('/labour-contractor-home');
+                    } else {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(content: Text(result['error'] ?? 'Registration failed')),
+                      );
+                    }
+                  }
                 },
                 style: ElevatedButton.styleFrom(
                   backgroundColor: const Color(0xFF1B1C1E),

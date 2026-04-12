@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../models/user_model.dart';
 import '../services/auth_service.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+import '../network/api_client.dart';
 
 class AuthProvider extends ChangeNotifier {
-  final AuthService _authService = AuthService();
+  final AuthService _authService = AuthService(ApiClient());
   
   User? _user;
   bool _isLoading = false;
@@ -56,16 +57,64 @@ class AuthProvider extends ChangeNotifier {
     return result;
   }
 
-  // Logout Method
-  Future<void> logout() async {
-    _user = null;
-    _accessToken = null;
-    _refreshToken = null;
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.remove('access_token');
-    await prefs.remove('refresh_token');
+  // Complete Signup Lifecycle (Register + Identity Onboarding)
+  Future<Map<String, dynamic>> registerAndOnboard(Map<String, dynamic> data) async {
+    _isLoading = true;
     notifyListeners();
+
+    try {
+      // Step 1: Base Registration
+      final regResult = await _authService.register(data);
+      if (!regResult['success']) {
+        _isLoading = false;
+        notifyListeners();
+        return regResult;
+      }
+
+      final regData = regResult['data'];
+      final String spId = regData['serviceProvider']?['id'] ?? '';
+      final String token = regData['token'] ?? '';
+      
+      // Save token immediately so subsequent onboard calls can use it (via interceptor)
+      _accessToken = token;
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString('access_token', token);
+
+      // Step 2: Identity Onboarding
+      final role = data['role'];
+      final onboardingData = Map<String, dynamic>.from(data);
+      onboardingData['serviceProviderId'] = spId;
+
+      Map<String, dynamic> onboardResult;
+      if (role == 'sp_organisation') {
+        onboardResult = await _authService.onboardFirmIdentity(onboardingData);
+      } else if (role == 'sp_professional') {
+        onboardResult = await _authService.onboardProfessionalIdentity(onboardingData);
+      } else {
+        onboardResult = await _authService.onboardContractorIdentity(onboardingData);
+      }
+
+      if (onboardResult['success']) {
+        // Success! Finalize user model
+        _user = User.fromJson(regData['user'] ?? {
+          'id': regData['serviceProvider']?['userId'] ?? '',
+          'email': data['email'],
+          'role': role.toString().toUpperCase(),
+          'isProfileComplete': true,
+        });
+      }
+
+      _isLoading = false;
+      notifyListeners();
+      return onboardResult;
+    } catch (e) {
+      _isLoading = false;
+      notifyListeners();
+      return {'success': false, 'error': e.toString()};
+    }
   }
+
+  // Logout Method
 
   // Set mock user for frontend navigation testing
   void setMockUser(String role, String name) {

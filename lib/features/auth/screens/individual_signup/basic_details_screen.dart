@@ -5,7 +5,8 @@ import '../../../../core/providers/auth_provider.dart';
 import '../../widgets/auth_text_field.dart';
 
 class IndividualBasicDetailsScreen extends StatefulWidget {
-  const IndividualBasicDetailsScreen({super.key});
+  final Map<String, dynamic> signupData;
+  const IndividualBasicDetailsScreen({super.key, required this.signupData});
 
   @override
   State<IndividualBasicDetailsScreen> createState() => _IndividualBasicDetailsScreenState();
@@ -170,10 +171,32 @@ class _IndividualBasicDetailsScreenState extends State<IndividualBasicDetailsScr
               width: 160,
               height: 52,
               child: ElevatedButton(
-                onPressed: () {
+                onPressed: () async {
                   if (_formKey.currentState!.validate()) {
-                    Provider.of<AuthProvider>(context, listen: false).setMockUser('INDIVIDUAL', 'Alexa Mathew');
-                    context.go('/individual-home');
+                    final auth = Provider.of<AuthProvider>(context, listen: false);
+                    
+                    final fullData = Map<String, dynamic>.from(widget.signupData);
+                    fullData.addAll({
+                      'designation': 'Senior Architect', // Add field or use default
+                      'yearOfExperience': 5, // Cast string to int if using field
+                      'panNumber': _panController.text.trim(),
+                      'aadhaarNumber': '123456789012', // Add field if needed
+                      'organisation': 'Kallisto',
+                      'officeAddress': _addressController.text.trim(),
+                      'serviceRadius': _serviceRadius,
+                    });
+
+                    final result = await auth.registerAndOnboard(fullData);
+
+                    if (!context.mounted) return;
+
+                    if (result['success']) {
+                      context.go('/individual-home');
+                    } else {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(content: Text(result['error'] ?? 'Registration failed')),
+                      );
+                    }
                   }
                 },
                 style: ElevatedButton.styleFrom(
