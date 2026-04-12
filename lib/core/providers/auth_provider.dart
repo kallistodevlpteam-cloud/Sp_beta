@@ -11,10 +11,12 @@ class AuthProvider extends ChangeNotifier {
   bool _isLoading = false;
   String? _accessToken;
   String? _refreshToken;
+  Map<String, dynamic>? _profileData;
 
   User? get user => _user;
   bool get isLoading => _isLoading;
   String? get accessToken => _accessToken;
+  Map<String, dynamic>? get profileData => _profileData;
   bool get isAuthenticated => _accessToken != null;
 
   AuthProvider() {
@@ -114,17 +116,38 @@ class AuthProvider extends ChangeNotifier {
     }
   }
 
-  // Logout Method
-
-  // Set mock user for frontend navigation testing
-  void setMockUser(String role, String name) {
-    _user = User(
-      id: 'mock_123',
-      email: role == 'FIRM' ? 'firm@kallisto.com' : 'user@kallisto.com',
-      fullName: name,
-      role: role,
-      isProfileComplete: true,
-    );
+  // Fetch full profile from server
+  Future<void> fetchProfile() async {
+    _isLoading = true;
+    notifyListeners();
+    
+    final result = await _authService.getProfile();
+    if (result['success']) {
+      print('DEBUG: Profile Data Received: ${result['data']}');
+      _profileData = result['data'];
+    } else {
+      print('DEBUG: Profile Fetch Failed: ${result['error']}');
+    }
+    
+    _isLoading = false;
     notifyListeners();
   }
+
+  // Update profile
+  Future<Map<String, dynamic>> updateProfile(Map<String, dynamic> data) async {
+    _isLoading = true;
+    notifyListeners();
+    
+    final result = await _authService.updateProfile(data);
+    if (result['success']) {
+      _profileData = result['data'];
+    }
+    
+    _isLoading = false;
+    notifyListeners();
+    return result;
+  }
+
+  // Logout Method
+
 }

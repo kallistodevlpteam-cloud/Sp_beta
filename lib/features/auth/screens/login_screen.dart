@@ -73,30 +73,13 @@ class _LoginScreenState extends State<LoginScreen> {
           }
         }
       } else {
-        // Handle Error (Fall back to mock behavior for now )
         if (mounted) {
-           ScaffoldMessenger.of(context).showSnackBar(
+          ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text('Login failed: ${result['error']}'),
-              backgroundColor: Colors.redAccent,
+              content: Text(result['error'] ?? 'Login failed'),
+              backgroundColor: Colors.red,
             ),
           );
-
-          // NOTE: leaving the demo navigation here so app still works 
-          final emailStr = _emailCtrl.text.toLowerCase();
-          if (emailStr.startsWith('admin@')) {
-            authProvider.setMockUser('ADMIN', 'Admin User');
-            context.go('/admin-hub');
-          } else if (emailStr.contains('firm')) {
-            authProvider.setMockUser('FIRM', 'Kallisto Enterprise');
-            context.go('/firm-home');
-          } else if (emailStr.contains('contractor')) {
-            authProvider.setMockUser('LABOUR_CONTRACTOR', 'Alexa Mathew');
-            context.go('/labour-contractor-home');
-          } else {
-            authProvider.setMockUser('INDIVIDUAL', 'Alexa Mathew');
-            context.go('/individual-home');
-          }
         }
       }
     }

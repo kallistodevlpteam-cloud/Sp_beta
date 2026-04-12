@@ -18,6 +18,7 @@ class _BasicDetailsScreenState extends State<BasicDetailsScreen> {
   final _nameController = TextEditingController();
   final _regNumController = TextEditingController();
   final _gstNumController = TextEditingController();
+  final _panController = TextEditingController();
   final _phoneController = TextEditingController();
   final _addressController = TextEditingController();
   
@@ -29,6 +30,7 @@ class _BasicDetailsScreenState extends State<BasicDetailsScreen> {
     _nameController.dispose();
     _regNumController.dispose();
     _gstNumController.dispose();
+    _panController.dispose();
     _phoneController.dispose();
     _addressController.dispose();
     super.dispose();
@@ -184,6 +186,13 @@ class _BasicDetailsScreenState extends State<BasicDetailsScreen> {
               hint: 'Enter your GST number',
               controller: _gstNumController,
             ),
+          const SizedBox(height: 20),
+
+          AuthTextField(
+            label: 'PAN Number',
+            hint: 'Enter your organization PAN',
+            controller: _panController,
+          ),
           const SizedBox(height: 20),
 
           // ── Phone & Radius Row ────────────────────
@@ -397,14 +406,14 @@ class _BasicDetailsScreenState extends State<BasicDetailsScreen> {
                     final fullData = Map<String, dynamic>.from(widget.signupData);
                     fullData.addAll({
                       'organisationName': _nameController.text.trim(),
-                      'organisationType': 'Architect Office', // Default or add dropdown
+                      'organisationType': 'Firm', 
                       'registrationNumber': _regNumController.text.trim(),
                       'gstNumber': _gstNumController.text.trim(),
                       'contactNumber': fullData['contactNumber'] ?? _phoneController.text.trim(),
                       'serviceRadius': _serviceRadius,
                       'officeAddress': _addressController.text.trim(),
-                      'yearOfEstablishment': 2024, // Add year picker if needed
-                      'panNumber': 'ABCDE1234F', // Placeholder or add field
+                      'yearOfEstablishment': 2024,
+                      'panNumber': _panController.text.trim(),
                     });
 
                     final result = await auth.registerAndOnboard(fullData);

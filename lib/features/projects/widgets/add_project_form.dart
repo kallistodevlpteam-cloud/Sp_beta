@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import '../../../core/providers/project_provider.dart';
 
 class AddProjectForm extends StatefulWidget {
   final bool isDialog;
@@ -15,11 +17,17 @@ class AddProjectForm extends StatefulWidget {
   });
 
   @override
-  State<AddProjectForm> createState() => _AddProjectFormState();
+  State<AddProjectForm> createState() => AddProjectFormState();
 }
 
-class _AddProjectFormState extends State<AddProjectForm> {
-  String selectedStatus = 'Select Status';
+class AddProjectFormState extends State<AddProjectForm> {
+  final _formKey = GlobalKey<FormState>();
+  final _titleController = TextEditingController();
+  final _locationController = TextEditingController();
+  final _budgetController = TextEditingController();
+  final _descriptionController = TextEditingController();
+  
+  String selectedStatus = 'Active';
   final List<String> dummyImages = [
     'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?q=80&w=2070&auto=format&fit=crop',
     'https://images.unsplash.com/photo-1497366216548-37526070297c?q=80&w=2070&auto=format&fit=crop',
@@ -28,111 +36,141 @@ class _AddProjectFormState extends State<AddProjectForm> {
   ];
 
   @override
+  void dispose() {
+    _titleController.dispose();
+    _locationController.dispose();
+    _budgetController.dispose();
+    _descriptionController.dispose();
+    super.dispose();
+  }
+
+  Future<void> submit() async {
+    if (_formKey.currentState!.validate()) {
+      final projectProvider = Provider.of<ProjectProvider>(context, listen: false);
+      
+      final projectData = {
+        'title': _titleController.text,
+        'location': _locationController.text,
+        'budget': double.tryParse(_budgetController.text) ?? 0.0,
+        'description': _descriptionController.text,
+        'status': selectedStatus,
+        'imageUrl': dummyImages[0], // Using first dummy image for now
+      };
+
+      bool success = await projectProvider.addProject(projectData);
+      if (success && mounted) {
+        if (widget.onSubmit != null) {
+          widget.onSubmit!();
+        }
+      }
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        if (widget.isDialog) ...[
-          _buildSectionHeader('Project Info'),
-          const SizedBox(height: 16),
-        ],
-        
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  _buildLabel('Location'),
-                  _buildTextField('Enter location'),
-                ],
-              ),
-            ),
-            const SizedBox(width: 16),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  _buildLabel('Budget'),
-                  _buildTextField('Enter budget amount (e.g. ₹100000.00)'),
-                ],
-              ),
-            ),
+    return Form(
+      key: _formKey,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (widget.isDialog) ...[
+            _buildSectionHeader('Project Info'),
+            const SizedBox(height: 16),
           ],
-        ),
-        
-        const SizedBox(height: 20),
-        _buildLabel('Description'),
-        _buildTextField('Enter description', maxLines: 3),
-        
-        const SizedBox(height: 20),
-        Row(
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  _buildLabel('Start Date'),
-                  _buildDatePickerField('Select Date'),
-                ],
-              ),
-            ),
-            const SizedBox(width: 16),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  _buildLabel('End Date'),
-                  _buildDatePickerField('Select Date'),
-                ],
-              ),
-            ),
-          ],
-        ),
-        
-        const SizedBox(height: 20),
-        _buildLabel('Status'),
-        _buildDropdownField(),
-        
-        const SizedBox(height: 30),
-        _buildLabel('Project Images'),
-        _buildUploadArea('Upload Photo', 'jpeg,jpg,png and PDF formats, up to 50MB'),
-        
-        // Image Preview List (Only on Tablet/Desktop)
-        if (MediaQuery.of(context).size.width > 600) ...[
-          const SizedBox(height: 16),
-          SizedBox(
-            height: 80,
-            child: ListView.separated(
-              scrollDirection: Axis.horizontal,
-              itemCount: dummyImages.length + 1,
-              separatorBuilder: (context, index) => const SizedBox(width: 12),
-              itemBuilder: (context, index) {
-                 if (index == dummyImages.length) {
-                   return _buildAddMoreImages();
-                 }
-                 return _buildImageThumbnail(dummyImages[index]);
-              },
-            ),
+          
+          _buildLabel('Project Title'),
+          _buildTextField(
+            'Enter project title', 
+            controller: _titleController,
+            validator: (val) => val == null || val.isEmpty ? 'Title is required' : null,
           ),
+          const SizedBox(height: 16),
+
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _buildLabel('Location'),
+                    _buildTextField(
+                      'Enter location',
+                      controller: _locationController,
+                      validator: (val) => val == null || val.isEmpty ? 'Location is required' : null,
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 16),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _buildLabel('Budget'),
+                    _buildTextField(
+                      'Enter budget (e.g. 100000)',
+                      controller: _budgetController,
+                      keyboardType: TextInputType.number,
+                      validator: (val) => val == null || val.isEmpty ? 'Budget is required' : null,
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          
+          const SizedBox(height: 20),
+          _buildLabel('Description'),
+          _buildTextField(
+            'Enter description', 
+            controller: _descriptionController,
+            maxLines: 3,
+          ),
+          
+          const SizedBox(height: 20),
+          _buildLabel('Status'),
+          _buildDropdownField(),
+          
+          const SizedBox(height: 30),
+          _buildLabel('Project Images'),
+          _buildUploadArea('Upload Photo', 'jpeg,jpg,png and PDF formats, up to 50MB'),
+          
+          // Image Preview List (Only on Tablet/Desktop)
+          if (MediaQuery.of(context).size.width > 600) ...[
+            const SizedBox(height: 16),
+            SizedBox(
+              height: 80,
+              child: ListView.separated(
+                scrollDirection: Axis.horizontal,
+                itemCount: dummyImages.length + 1,
+                separatorBuilder: (context, index) => const SizedBox(width: 12),
+                itemBuilder: (context, index) {
+                   if (index == dummyImages.length) {
+                     return _buildAddMoreImages();
+                   }
+                   return _buildImageThumbnail(dummyImages[index]);
+                },
+              ),
+            ),
+          ],
+          
+          const SizedBox(height: 30),
+          _buildSectionHeader('Documents (BoQ)'),
+          const SizedBox(height: 12),
+          _buildUploadArea('Upload BoQ documents', 'jpeg,jpg,png and PDF formats, up to 50MB'),
+          
+          const SizedBox(height: 30),
+          _buildSectionHeader('Gantt Chart'),
+          const SizedBox(height: 12),
+          _buildUploadArea('Upload Gantt Chart file', 'PDF, XLSX, XLS, MPP, GAN formats, up to 50MB'),
+          
+          if (!widget.isDialog) ...[
+            const SizedBox(height: 40),
+            _buildFooterButtons(),
+          ],
         ],
-        
-        const SizedBox(height: 30),
-        _buildSectionHeader('Documents (BoQ)'),
-        const SizedBox(height: 12),
-        _buildUploadArea('Upload BoQ documents', 'jpeg,jpg,png and PDF formats, up to 50MB'),
-        
-        const SizedBox(height: 30),
-        _buildSectionHeader('Gantt Chart'),
-        const SizedBox(height: 12),
-        _buildUploadArea('Upload Gantt Chart file', 'PDF, XLSX, XLS, MPP, GAN formats, up to 50MB'),
-        
-        if (!widget.isDialog) ...[
-          const SizedBox(height: 40),
-          _buildFooterButtons(),
-        ],
-      ],
+      ),
     );
   }
 
@@ -163,9 +201,17 @@ class _AddProjectFormState extends State<AddProjectForm> {
     );
   }
 
-  Widget _buildTextField(String hint, {int maxLines = 1}) {
-    return TextField(
+  Widget _buildTextField(String hint, {
+    int maxLines = 1, 
+    TextEditingController? controller,
+    String? Function(String?)? validator,
+    TextInputType? keyboardType,
+  }) {
+    return TextFormField(
+      controller: controller,
       maxLines: maxLines,
+      validator: validator,
+      keyboardType: keyboardType,
       decoration: InputDecoration(
         hintText: hint,
         hintStyle: const TextStyle(color: Color(0xFFCBD5E1), fontSize: 13),
@@ -188,24 +234,6 @@ class _AddProjectFormState extends State<AddProjectForm> {
     );
   }
 
-  Widget _buildDatePickerField(String hint) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-      decoration: BoxDecoration(
-        color: const Color(0xFFFDFDFD),
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: const Color(0xFFF1F5F9)),
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Text(hint, style: const TextStyle(color: Color(0xFFCBD5E1), fontSize: 13)),
-          const Icon(Icons.calendar_today_outlined, size: 16, color: Color(0xFF94A3B8)),
-        ],
-      ),
-    );
-  }
-
   Widget _buildDropdownField() {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
@@ -219,13 +247,13 @@ class _AddProjectFormState extends State<AddProjectForm> {
           value: selectedStatus,
           isExpanded: true,
           icon: const Icon(Icons.keyboard_arrow_down_rounded, color: Color(0xFF94A3B8)),
-          items: ['Select Status', 'Active', 'Completed', 'On Hold'].map((String value) {
+          items: ['Active', 'Completed', 'On Hold'].map((String value) {
             return DropdownMenuItem<String>(
               value: value,
               child: Text(
                 value,
-                style: TextStyle(
-                  color: value == 'Select Status' ? const Color(0xFFCBD5E1) : Colors.black,
+                style: const TextStyle(
+                  color: Colors.black,
                   fontSize: 13,
                 ),
               ),
@@ -308,6 +336,8 @@ class _AddProjectFormState extends State<AddProjectForm> {
   }
 
   Widget _buildFooterButtons() {
+    final isLoading = context.watch<ProjectProvider>().isLoading;
+    
     return Row(
       children: [
         Expanded(
@@ -326,7 +356,7 @@ class _AddProjectFormState extends State<AddProjectForm> {
         const SizedBox(width: 16),
         Expanded(
           child: ElevatedButton(
-            onPressed: widget.onSubmit,
+            onPressed: isLoading ? null : submit,
             style: ElevatedButton.styleFrom(
               backgroundColor: Colors.black,
               foregroundColor: Colors.white,
@@ -334,7 +364,9 @@ class _AddProjectFormState extends State<AddProjectForm> {
               padding: const EdgeInsets.symmetric(vertical: 16),
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
             ),
-            child: Text(widget.isEdit ? 'Save Changes' : 'Add Project', style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
+            child: isLoading 
+              ? const SizedBox(height: 20, width: 20, child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2))
+              : Text(widget.isEdit ? 'Save Changes' : 'Add Project', style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
           ),
         ),
       ],

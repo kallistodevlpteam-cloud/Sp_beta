@@ -71,4 +71,22 @@ class AuthService {
       return {'success': false, 'error': e.toString()};
     }
   }
+  // Get Profile
+  Future<Map<String, dynamic>> getProfile() async {
+    try {
+      final response = await _apiClient.dio.get(ApiEndpoints.profile);
+      return {'success': true, 'data': response.data};
+    } catch (e) {
+      return {'success': false, 'error': e.toString()};
+    }
+  }
+  // Update Profile
+  Future<Map<String, dynamic>> updateProfile(Map<String, dynamic> data) async {
+    try {
+      final response = await _apiClient.dio.put(ApiEndpoints.profile, data: data);
+      return {'success': true, 'data': response.data};
+    } catch (e) {
+      return {'success': false, 'error': e.toString()};
+    }
+  }
 }

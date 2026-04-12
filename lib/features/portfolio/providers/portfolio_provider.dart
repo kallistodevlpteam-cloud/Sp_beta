@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import '../models/portfolio_project_model.dart';
 
 class PortfolioProvider with ChangeNotifier {
-  final List<PortfolioProject> _projects = PortfolioProject.getMockProjects();
+  final List<PortfolioProject> _projects = [];
 
   List<PortfolioProject> get projects => _projects;
 

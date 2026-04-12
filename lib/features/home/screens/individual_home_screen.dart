@@ -8,6 +8,8 @@ import '../widgets/recent_activity_item.dart';
 import '../widgets/app_drawer.dart';
 import '../../../core/widgets/responsive_layout.dart';
 import '../widgets/service_area_banner.dart';
+import '../../../../core/providers/auth_provider.dart';
+import 'package:provider/provider.dart';
 
 class IndividualHomeScreen extends StatelessWidget {
   const IndividualHomeScreen({super.key});
@@ -33,8 +35,8 @@ class IndividualHomeScreen extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const HomeHeader(
-                userName: 'Alexa',
+              HomeHeader(
+                userName: context.watch<AuthProvider>().user?.fullName ?? 'User',
                 location: 'Kochi, Kerala',
               ),
               const HomeSearchBar(),
@@ -76,8 +78,8 @@ class IndividualHomeScreen extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const HomeHeader(
-                    userName: 'Alexa',
+                  HomeHeader(
+                    userName: context.watch<AuthProvider>().user?.fullName ?? 'User',
                     location: 'Kochi, Kerala',
                     isDesktop: true,
                   ),

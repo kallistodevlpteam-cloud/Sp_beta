@@ -1,12 +1,32 @@
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
+import 'package:provider/provider.dart';
 import 'add_project_form.dart';
+import '../../../core/providers/project_provider.dart';
 
-class AddProjectDialog extends StatelessWidget {
+class AddProjectDialog extends StatefulWidget {
   const AddProjectDialog({super.key});
 
   @override
+  State<AddProjectDialog> createState() => _AddProjectDialogState();
+}
+
+class _AddProjectDialogState extends State<AddProjectDialog> {
+  final GlobalKey<AddProjectFormState> _formKey = GlobalKey<AddProjectFormState>();
+
+  @override
+  void initState() {
+    super.initState();
+    // Clear any previous error when opening the dialog
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      context.read<ProjectProvider>().clearError();
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final projectProvider = context.watch<ProjectProvider>();
+    final isLoading = projectProvider.isLoading;
+
     return Dialog(
       backgroundColor: Colors.white,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
@@ -45,7 +65,11 @@ class AddProjectDialog extends StatelessWidget {
             Expanded(
               child: SingleChildScrollView(
                 padding: const EdgeInsets.fromLTRB(24, 24, 24, 8),
-                child: AddProjectForm(isDialog: true),
+                child: AddProjectForm(
+                  key: _formKey,
+                  isDialog: true,
+                  onSubmit: () => Navigator.pop(context),
+                ),
               ),
             ),
             
@@ -55,8 +79,21 @@ class AddProjectDialog extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.fromLTRB(24, 16, 24, 8),
               child: Row(
-                mainAxisAlignment: MainAxisAlignment.end,
                 children: [
+                  if (projectProvider.error != null)
+                    Expanded(
+                      child: Text(
+                        'ℹ️ ${projectProvider.error}',
+                        style: TextStyle(
+                          color: Colors.orange[800], 
+                          fontSize: 12, 
+                          fontWeight: FontWeight.w600,
+                          fontFamily: 'Manrope'
+                        ),
+                      ),
+                    ),
+                  if (projectProvider.error == null) const Spacer(),
+                  const SizedBox(width: 12),
                   TextButton(
                     onPressed: () => Navigator.pop(context),
                     style: TextButton.styleFrom(
@@ -71,7 +108,7 @@ class AddProjectDialog extends StatelessWidget {
                   ),
                   const SizedBox(width: 12),
                   ElevatedButton(
-                    onPressed: () => Navigator.pop(context),
+                    onPressed: isLoading ? null : () => _formKey.currentState?.submit(),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: Colors.black,
                       foregroundColor: Colors.white,
@@ -79,7 +116,9 @@ class AddProjectDialog extends StatelessWidget {
                       padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 16),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                     ),
-                    child: const Text('Add Project', style: TextStyle(fontWeight: FontWeight.w700)),
+                    child: isLoading 
+                      ? const SizedBox(height: 20, width: 20, child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2))
+                      : const Text('Add Project', style: TextStyle(fontWeight: FontWeight.w700)),
                   ),
                 ],
               ),

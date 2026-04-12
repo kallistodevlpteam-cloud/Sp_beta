@@ -12,6 +12,7 @@ class EditProfileScreen extends StatefulWidget {
 class _EditProfileScreenState extends State<EditProfileScreen> {
   final _formKey = GlobalKey<FormState>();
   final Map<String, TextEditingController> _controllers = {};
+  bool _isSaving = false;
 
   @override
   void initState() {
@@ -22,31 +23,28 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   void _initializeControllers() {
     final authProvider = Provider.of<AuthProvider>(context, listen: false);
     final user = authProvider.user;
-    final role = user?.role ?? 'FIRM';
+    final profile = authProvider.profileData;
+    final role = user?.role ?? 'INDIVIDUAL';
 
-    _controllers['email'] = TextEditingController(text: user?.email ?? 'hello@kallisto.com');
-    _controllers['phone'] = TextEditingController(text: '+91 9876543210');
+    _controllers['email'] = TextEditingController(text: user?.email ?? '');
+    _controllers['contactNumber'] = TextEditingController(text: profile?['contactNumber'] ?? '');
 
-    if (role == 'FIRM') {
-      _controllers['orgName'] = TextEditingController(text: 'Kallisto');
-      _controllers['regNo'] = TextEditingController(text: 'REG-12456789');
-      _controllers['gstNo'] = TextEditingController(text: '29ABCDE1234F2Z5');
-      _controllers['officePhone'] = TextEditingController(text: '+91 9876543210');
-      _controllers['address'] = TextEditingController(text: 'Technopark Phase 1, Trivandrum, Kerala - 695001');
-      _controllers['radius'] = TextEditingController(text: '20 KM');
+    if (role == 'FIRM' || role == 'sp_organisation') {
+      _controllers['organisationName'] = TextEditingController(text: profile?['organisationName'] ?? '');
+      _controllers['registrationNumber'] = TextEditingController(text: profile?['registrationNumber'] ?? '');
+      _controllers['gstNumber'] = TextEditingController(text: profile?['gstNumber'] ?? '');
+      _controllers['officeAddress'] = TextEditingController(text: profile?['officeAddress'] ?? '');
+      _controllers['serviceRadius'] = TextEditingController(text: profile?['serviceRadius'] ?? '');
     } else {
-      _controllers['fullName'] = TextEditingController(text: user?.fullName ?? 'Alexa Mathew');
-      _controllers['pan'] = TextEditingController(text: 'ABCDE1234F');
-      _controllers['address'] = TextEditingController(text: 'Technopark Phase 1, Trivandrum, Kerala - 695001');
-      _controllers['city'] = TextEditingController(text: 'Trivandrum');
-      _controllers['state'] = TextEditingController(text: 'Kerala');
-      _controllers['radius'] = TextEditingController(text: '20 KM');
+      _controllers['fullName'] = TextEditingController(text: profile?['fullName'] ?? profile?['individualName'] ?? user?.fullName ?? '');
+      _controllers['panNumber'] = TextEditingController(text: profile?['panNumber'] ?? '');
+      _controllers['officeAddress'] = TextEditingController(text: profile?['officeAddress'] ?? profile?['location'] ?? '');
+      _controllers['serviceRadius'] = TextEditingController(text: profile?['serviceRadius'] ?? '');
 
-      if (role == 'LABOUR_CONTRACTOR') {
-        _controllers['workers'] = TextEditingController(text: '25');
-        _controllers['experience'] = TextEditingController(text: '8');
-        _controllers['since'] = TextEditingController(text: '2016');
-        _controllers['projects'] = TextEditingController(text: '44');
+      if (role == 'LABOUR_CONTRACTOR' || role == 'sp_contractor') {
+        _controllers['contractorName'] = TextEditingController(text: profile?['contractorName'] ?? '');
+        _controllers['yearOfExperience'] = TextEditingController(text: (profile?['yearOfExperience'] ?? '').toString());
+        _controllers['workingSince'] = TextEditingController(text: (profile?['workingSince'] ?? '').toString());
       }
     }
   }
@@ -59,11 +57,44 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     super.dispose();
   }
 
+  Future<void> _handleSave() async {
+    if (_formKey.currentState!.validate()) {
+      setState(() => _isSaving = true);
+      
+      final authProvider = context.read<AuthProvider>();
+      final Map<String, dynamic> updateData = {};
+      
+      _controllers.forEach((key, controller) {
+        if (key == 'yearOfExperience' || key == 'workingSince') {
+           updateData[key] = int.tryParse(controller.text) ?? 0;
+        } else {
+           updateData[key] = controller.text.trim();
+        }
+      });
+
+      final result = await authProvider.updateProfile(updateData);
+      
+      if (mounted) {
+        setState(() => _isSaving = false);
+        if (result['success']) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('Profile updated successfully!'), backgroundColor: Colors.green),
+          );
+          Navigator.pop(context);
+        } else {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text('Failed to update: ${result['error']}'), backgroundColor: Colors.red),
+          );
+        }
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final authProvider = Provider.of<AuthProvider>(context);
     final user = authProvider.user;
-    final role = user?.role ?? 'FIRM';
+    final role = user?.role ?? 'INDIVIDUAL';
 
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -71,46 +102,55 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
 
         return Scaffold(
           backgroundColor: const Color(0xFFFAFAFA),
-          body: SingleChildScrollView(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                if (isDesktop) _buildDesktopTopBar(),
-                Padding(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: isDesktop ? 60 : 20, 
-                    vertical: isDesktop ? 40 : 20
-                  ),
-                  child: Center(
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 1200),
-                      child: Form(
-                        key: _formKey,
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            if (!isDesktop) _buildMobileHeader(context),
-                            if (isDesktop) ...[
-                              InkWell(
-                                onTap: () => Navigator.pop(context),
-                                child: const Icon(Icons.arrow_back, color: Color(0xFF94A3B8), size: 24),
-                              ),
-                              const SizedBox(height: 32),
-                            ],
-                            _buildProfileHeaderCard(role, isDesktop, user?.email, user?.fullName),
-                            const SizedBox(height: 24),
-                            ..._buildSectionsByRole(role, isDesktop),
-                            const SizedBox(height: 48),
-                            _buildActionButtons(isDesktop),
-                            const SizedBox(height: 60),
-                          ],
+          body: Stack(
+            children: [
+              SingleChildScrollView(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    if (isDesktop) _buildDesktopTopBar(),
+                    Padding(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: isDesktop ? 60 : 20, 
+                        vertical: isDesktop ? 40 : 20
+                      ),
+                      child: Center(
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 1200),
+                          child: Form(
+                            key: _formKey,
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                if (!isDesktop) _buildMobileHeader(context),
+                                if (isDesktop) ...[
+                                  InkWell(
+                                    onTap: () => Navigator.pop(context),
+                                    child: const Icon(Icons.arrow_back, color: Color(0xFF94A3B8), size: 24),
+                                  ),
+                                  const SizedBox(height: 32),
+                                ],
+                                _buildProfileHeaderCard(role, isDesktop, user?.email, authProvider.profileData),
+                                const SizedBox(height: 24),
+                                ..._buildSectionsByRole(role, isDesktop),
+                                const SizedBox(height: 48),
+                                _buildActionButtons(isDesktop),
+                                const SizedBox(height: 60),
+                              ],
+                            ),
+                          ),
                         ),
                       ),
                     ),
-                  ),
+                  ],
                 ),
-              ],
-            ),
+              ),
+              if (_isSaving)
+                Container(
+                  color: Colors.black12,
+                  child: const Center(child: CircularProgressIndicator(color: Color(0xFF3B0B59))),
+                ),
+            ],
           ),
         );
       },
@@ -138,10 +178,9 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     );
   }
 
-  Widget _buildProfileHeaderCard(String role, bool isDesktop, String? email, String? name) {
-    final initials = (role == 'FIRM' ? 'K' : 'AM');
-    final displayName = role == 'FIRM' ? 'kallisto' : (name ?? 'Alexa Mathew');
-    final displayEmail = email ?? 'hello@kallisto.com';
+  Widget _buildProfileHeaderCard(String role, bool isDesktop, String? email, Map<String, dynamic>? profile) {
+    String name = profile?['fullName'] ?? profile?['organisationName'] ?? profile?['contractorName'] ?? 'Member';
+    final initials = name.isNotEmpty ? name[0].toUpperCase() : 'U';
 
     return Container(
       padding: EdgeInsets.all(isDesktop ? 30 : 20),
@@ -164,9 +203,9 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(displayName, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
-                Text(displayEmail, style: const TextStyle(fontSize: 13, color: Color(0xFF64748B))),
-                const Text('+91 9876543210', style: TextStyle(fontSize: 13, color: Color(0xFF64748B))),
+                Text(name, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
+                Text(email ?? 'No email', style: const TextStyle(fontSize: 13, color: Color(0xFF64748B))),
+                Text(profile?['contactNumber'] ?? 'No phone', style: const TextStyle(fontSize: 13, color: Color(0xFF64748B))),
               ],
             ),
           ),
@@ -176,7 +215,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   }
 
   List<Widget> _buildSectionsByRole(String role, bool isDesktop) {
-    if (role == 'FIRM') {
+    if (role == 'FIRM' || role == 'sp_organisation') {
       return [
         if (isDesktop)
           Row(
@@ -196,9 +235,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         _buildSectionBox(Icons.location_on_outlined, 'Business Location', _buildBusinessLocationFields(isDesktop)),
       ];
     } else {
-      // LABOUR_CONTRACTOR / INDIVIDUAL
       return [
-        if (role == 'LABOUR_CONTRACTOR') ...[
+        if (role == 'LABOUR_CONTRACTOR' || role == 'sp_contractor') ...[
           _buildSectionBox(Icons.work_outline, 'Work Information', _buildWorkInfoFields(isDesktop)),
           const SizedBox(height: 24),
         ],
@@ -242,44 +280,40 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   }
 
   List<Widget> _buildFirmBasicFields(bool isDesktop) => [
-    _buildEditItem('ORGANIZATION NAME', _controllers['orgName']!, isDesktop),
-    _buildEditItem('REGISTRATION NUMBER', _controllers['regNo']!, isDesktop),
-    _buildEditItem('GST NUMBER', _controllers['gstNo']!, isDesktop),
+    _buildEditItem('ORGANIZATION NAME', _controllers['organisationName']!, isDesktop),
+    _buildEditItem('REGISTRATION NUMBER', _controllers['registrationNumber']!, isDesktop),
+    _buildEditItem('GST NUMBER', _controllers['gstNumber']!, isDesktop),
   ];
 
   List<Widget> _buildContactFields(bool isDesktop) => [
     _buildEditItem('EMAIL ADDRESS', _controllers['email']!, isDesktop),
-    _buildEditItem('OFFICE PHONE NUMBER', _controllers['officePhone']!, isDesktop),
+    _buildEditItem('OFFICE PHONE NUMBER', _controllers['contactNumber']!, isDesktop),
   ];
 
   List<Widget> _buildBusinessLocationFields(bool isDesktop) => [
-    _buildEditItem('OFFICE ADDRESS', _controllers['address']!, isDesktop),
-    _buildEditItem('SERVICE RADIUS', _controllers['radius']!, isDesktop),
+    _buildEditItem('OFFICE ADDRESS', _controllers['officeAddress']!, isDesktop),
+    _buildEditItem('SERVICE RADIUS', _controllers['serviceRadius']!, isDesktop),
     const SizedBox(height: 20),
     _buildMapPlaceholder(),
   ];
 
   List<Widget> _buildPersonalInfoFields(bool isDesktop) => [
     _buildEditItem('FULL NAME', _controllers['fullName']!, isDesktop),
-    _buildEditItem('PAN NUMBER', _controllers['pan']!, isDesktop),
+    _buildEditItem('PAN NUMBER', _controllers['panNumber']!, isDesktop),
     _buildEditItem('EMAIL ADDRESS', _controllers['email']!),
-    _buildEditItem('PHONE NUMBER', _controllers['phone']!),
+    _buildEditItem('PHONE NUMBER', _controllers['contactNumber']!),
   ];
 
   List<Widget> _buildAddressInfoFields(bool isDesktop) => [
-    _buildEditItem('ADDRESS', _controllers['address']!, isDesktop),
-    _buildEditItem('CITY / DISTRICT', _controllers['city']!, isDesktop),
-    _buildEditItem('STATE', _controllers['state']!, isDesktop),
-    _buildEditItem('SERVICE RADIUS', _controllers['radius']!, isDesktop),
+    _buildEditItem('ADDRESS', _controllers['officeAddress']!, isDesktop),
+    _buildEditItem('SERVICE RADIUS', _controllers['serviceRadius']!, isDesktop),
     const SizedBox(height: 20),
     _buildMapPlaceholder(),
   ];
 
   List<Widget> _buildWorkInfoFields(bool isDesktop) => [
-    _buildEditItem('WORKERS AVAILABLE', _controllers['workers']!, isDesktop),
-    _buildEditItem('EXPERIENCE', _controllers['experience']!, isDesktop),
-    _buildEditItem('WORKING SINCE', _controllers['since']!, isDesktop),
-    _buildEditItem('PROJECTS COMPLETED', _controllers['projects']!, isDesktop),
+    _buildEditItem('EXPERIENCE (YEARS)', _controllers['yearOfExperience']!, isDesktop),
+    _buildEditItem('WORKING SINCE (YEAR)', _controllers['workingSince']!, isDesktop),
   ];
 
   Widget _buildEditItem(String label, TextEditingController controller, [bool isDesktop = true]) {
@@ -327,7 +361,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   }
 
   Widget _buildActionButtons(bool isDesktop) {
-    final Widget buttons = Row(
+    return Row(
       mainAxisAlignment: isDesktop ? MainAxisAlignment.end : MainAxisAlignment.center,
       children: [
         SizedBox(
@@ -349,7 +383,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
           height: 48,
           width: isDesktop ? 180 : 160,
           child: ElevatedButton(
-            onPressed: () => Navigator.pop(context),
+            onPressed: _isSaving ? null : _handleSave,
             style: ElevatedButton.styleFrom(
               backgroundColor: const Color(0xFF0F172A),
               foregroundColor: Colors.white,
@@ -361,7 +395,5 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         ),
       ],
     );
-
-    return isDesktop ? buttons : Padding(padding: const EdgeInsets.symmetric(horizontal: 20), child: buttons);
   }
 }

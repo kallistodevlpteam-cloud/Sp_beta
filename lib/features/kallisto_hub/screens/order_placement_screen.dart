@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import '../../../core/providers/project_provider.dart';
+import '../../../core/models/project_model.dart';
 import '../../../core/widgets/success_dialog.dart';
 import '../providers/hub_provider.dart';
 

@@ -1,6 +1,6 @@
 class ApiEndpoints {
-  // Base URL - Port 3000 as per Postman docs
-  static const String baseUrl = 'http://localhost:3000/api';
+  // Production Base URL
+  static const String baseUrl = 'https://kallisto-nexus-965386376567.asia-south1.run.app/api';
 
   // --- Auth Endpoints ---
   static const String register = '/auth/v1/register';

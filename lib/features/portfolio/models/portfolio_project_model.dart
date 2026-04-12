@@ -30,36 +30,19 @@ class PortfolioProject {
     this.isPremium = false,
   });
 
-  // Mock data generator for consistency
-  static List<PortfolioProject> getMockProjects() {
-    return [
-      PortfolioProject(
-        id: '1',
-        title: 'Skyline Apartments',
-        description: 'Skyline Apartments is a premium residential project located in Kochi. The project includes luxury apartments with modern architecture, smart amenities, and sustainable construction.',
-        type: 'Residential',
-        location: 'Trivandrum, Kerala',
-        client: 'Amith Patel',
-        budget: '₹65,00,000',
-        completionYear: '2024 (Completed)',
-        tags: ['Structure', 'MEP', 'Facade'],
-        imageUrl: 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&q=80&w=800',
-        isPremium: true,
-      ),
-      PortfolioProject(
-        id: '2',
-        title: 'Emerald Towers',
-        description: 'A commercial office space designed for high-end tech firms with glass facade and open-concept interiors.',
-        type: 'Commercial',
-        location: 'Kochi, Kerala',
-        client: 'Rajesh Nair',
-        budget: '₹1,20,00,000',
-        completionYear: '2023',
-        tags: ['Glass Facade', 'Interior'],
-        imageUrl: 'https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&q=80&w=800',
-        isPremium: true,
-      ),
-      // Add more as needed...
-    ];
+  factory PortfolioProject.fromJson(Map<String, dynamic> json) {
+    return PortfolioProject(
+      id: json['id'] ?? '',
+      title: json['title'] ?? '',
+      description: json['description'] ?? '',
+      type: json['type'] ?? '',
+      location: json['location'] ?? '',
+      client: json['client'] ?? '',
+      budget: json['budget'] ?? '',
+      completionYear: json['completionYear'] ?? '',
+      tags: List<String>.from(json['tags'] ?? []),
+      imageUrl: json['imageUrl'] ?? '',
+      isPremium: json['isPremium'] ?? false,
+    );
   }
 }

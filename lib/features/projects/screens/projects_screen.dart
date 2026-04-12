@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:provider/provider.dart';
 import '../../home/widgets/app_drawer.dart';
 import '../../home/widgets/project_card.dart';
 import '../widgets/add_project_dialog.dart';
 import '../../../core/widgets/app_top_bar.dart';
+import '../../../core/providers/project_provider.dart';
 
 class ProjectsScreen extends StatefulWidget {
   const ProjectsScreen({super.key});
@@ -15,69 +17,11 @@ class ProjectsScreen extends StatefulWidget {
 class _ProjectsScreenState extends State<ProjectsScreen> {
   String selectedFilter = 'All';
 
-  final List<Map<String, dynamic>> projects = [
-    {
-      'title': 'Skyline Appartments',
-      'subtitle': 'Ground Floor Plan',
-      'progress': 0.65,
-      'location': 'Trivandrum, Kerala',
-      'dueDate': '18 Feb 2025',
-      'imageUrl': 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?q=80&w=2070&auto=format&fit=crop',
-      'isCompleted': false,
-    },
-    {
-      'title': 'Skyline Appartments',
-      'subtitle': 'Ground Floor Plan',
-      'progress': 0.65,
-      'location': 'Trivandrum, Kerala',
-      'dueDate': '18 Feb 2025',
-      'imageUrl': 'https://images.unsplash.com/photo-1497366216548-37526070297c?q=80&w=2070&auto=format&fit=crop',
-      'isCompleted': false,
-    },
-    {
-      'title': 'Skyline Appartments',
-      'subtitle': 'Ground Floor Plan',
-      'progress': 0.65,
-      'location': 'Trivandrum, Kerala',
-      'dueDate': '18 Feb 2025',
-      'imageUrl': 'https://images.unsplash.com/photo-1497366811353-6870744d04b2?q=80&w=2070&auto=format&fit=crop',
-      'isCompleted': false,
-    },
-    {
-      'title': 'Skyline Appartments',
-      'subtitle': '12 Milestones Completed',
-      'progress': 1.0,
-      'location': 'Trivandrum, Kerala',
-      'dueDate': '09/02/2026',
-      'imageUrl': 'https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?q=80&w=1935&auto=format&fit=crop',
-      'isCompleted': true,
-      'completionDate': '09/02/2026',
-    },
-    {
-      'title': 'Skyline Appartments',
-      'subtitle': '12 Milestones Completed',
-      'progress': 1.0,
-      'location': 'Trivandrum, Kerala',
-      'dueDate': '09/02/2026',
-      'imageUrl': 'https://images.unsplash.com/photo-1512917774080-9991f1c4c750?q=80&w=2070&auto=format&fit=crop',
-      'isCompleted': true,
-      'completionDate': '09/02/2026',
-    },
-    {
-      'title': 'Skyline Appartments',
-      'subtitle': '12 Milestones Completed',
-      'progress': 1.0,
-      'location': 'Trivandrum, Kerala',
-      'dueDate': '09/02/2026',
-      'imageUrl': 'https://images.unsplash.com/photo-1497366216548-37526070297c?q=80&w=2070&auto=format&fit=crop',
-      'isCompleted': true,
-      'completionDate': '09/02/2026',
-    },
-  ];
-
   @override
   Widget build(BuildContext context) {
     bool isWideScreen = MediaQuery.of(context).size.width > 900;
+    final projectProvider = context.watch<ProjectProvider>();
+    final projects = projectProvider.projects;
 
     return Scaffold(
       backgroundColor: const Color(0xFFF8FAFC),
@@ -179,6 +123,25 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
                             ),
                           ),
                           const SizedBox(height: 30),
+                          if (projectProvider.isLoading && projects.isEmpty)
+                             const Center(child: Padding(
+                               padding: EdgeInsets.all(50.0),
+                               child: CircularProgressIndicator(color: Colors.black),
+                             ))
+                          else if (projects.isEmpty)
+                             Center(
+                               child: Padding(
+                                 padding: const EdgeInsets.all(50.0),
+                                 child: Column(
+                                   children: [
+                                     Icon(Icons.folder_open_outlined, size: 60, color: Colors.grey[300]),
+                                     const SizedBox(height: 16),
+                                     Text('No projects found', style: TextStyle(color: Colors.grey[400], fontSize: 16)),
+                                   ],
+                                 ),
+                               ),
+                             )
+                          else
                           LayoutBuilder(
                             builder: (context, constraints) {
                               int crossAxisCount;
@@ -190,6 +153,13 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
                                 crossAxisCount = 1;
                               }
                               
+                              final filteredProjects = projects.where((p) {
+                                if (selectedFilter == 'All') return true;
+                                if (selectedFilter == 'Active') return p.status == 'Active';
+                                if (selectedFilter == 'Completed') return p.status == 'Completed';
+                                return true;
+                              }).toList();
+
                               return GridView.builder(
                                 shrinkWrap: true,
                                 physics: const NeverScrollableScrollPhysics(),
@@ -199,23 +169,19 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
                                   mainAxisSpacing: 20,
                                   childAspectRatio: crossAxisCount == 3 ? 1.0 : (crossAxisCount == 2 ? 0.95 : 0.9),
                                 ),
-                                itemCount: projects.length,
+                                itemCount: filteredProjects.length,
                                 itemBuilder: (context, index) {
-                                  final project = projects[index];
-                                  if (selectedFilter != 'All') {
-                                    if (selectedFilter == 'Active' && project['isCompleted']) return const SizedBox.shrink();
-                                    if (selectedFilter == 'Completed' && !project['isCompleted']) return const SizedBox.shrink();
-                                  }
+                                  final project = filteredProjects[index];
                                   return ProjectCard(
-                                    title: project['title'],
-                                    subtitle: project['subtitle'],
-                                    progress: project['progress'],
-                                    location: project['location'],
-                                    dueDate: project['dueDate'],
-                                    imageUrl: project['imageUrl'],
+                                    title: project.title,
+                                    subtitle: project.description.isNotEmpty ? project.description : 'Ground Floor Plan',
+                                    progress: project.progress,
+                                    location: project.location,
+                                    dueDate: project.dueDate != null ? '${project.dueDate!.day} ${_getMonthName(project.dueDate!.month)} ${project.dueDate!.year}' : 'No due date',
+                                    imageUrl: project.imageUrl ?? 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?q=80&w=2070&auto=format&fit=crop',
                                     isFullWidth: true,
-                                    isCompleted: project['isCompleted'],
-                                    completionDate: project['completionDate'],
+                                    isCompleted: project.status == 'Completed',
+                                    completionDate: project.status == 'Completed' ? 'Just now' : null,
                                   );
                                 },
                               );
@@ -243,6 +209,10 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
     );
   }
 
+  String _getMonthName(int month) {
+    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    return months[month - 1];
+  }
   Widget _addProjectButton(BuildContext context) {
     return ElevatedButton.icon(
       onPressed: () {

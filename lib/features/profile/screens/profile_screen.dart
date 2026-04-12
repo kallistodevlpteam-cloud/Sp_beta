@@ -3,21 +3,43 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import '../../../core/providers/auth_provider.dart';
 
-class ProfileScreen extends StatelessWidget {
+class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
+
+  @override
+  State<ProfileScreen> createState() => _ProfileScreenState();
+}
+
+class _ProfileScreenState extends State<ProfileScreen> {
+  @override
+  void initState() {
+    super.initState();
+    // Fetch profile data on init
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      context.read<AuthProvider>().fetchProfile();
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
     final authProvider = Provider.of<AuthProvider>(context);
     final user = authProvider.user;
-    final role = user?.role ?? 'FIRM';
+    final profile = authProvider.profileData;
+    final role = user?.role ?? 'INDIVIDUAL';
+    final isLoading = authProvider.isLoading;
+
+    if (isLoading && profile == null) {
+      return const Scaffold(
+        body: Center(child: CircularProgressIndicator(color: Color(0xFF3B0B59))),
+      );
+    }
 
     return LayoutBuilder(
       builder: (context, constraints) {
         if (constraints.maxWidth > 800) {
-          return _buildDesktopLayout(context, role, user?.email, user?.fullName);
+          return _buildDesktopLayout(context, role, user?.email, profile);
         } else {
-          return _buildMobileLayout(context, role, user?.email, user?.fullName);
+          return _buildMobileLayout(context, role, user?.email, profile);
         }
       },
     );
@@ -26,7 +48,7 @@ class ProfileScreen extends StatelessWidget {
   // ─────────────────────────────────────────────
   // DESKTOP LAYOUT
   // ─────────────────────────────────────────────
-  Widget _buildDesktopLayout(BuildContext context, String role, String? email, String? name) {
+  Widget _buildDesktopLayout(BuildContext context, String role, String? email, Map<String, dynamic>? profile) {
     return Scaffold(
       backgroundColor: const Color(0xFFFAFAFA),
       body: SingleChildScrollView(
@@ -47,9 +69,9 @@ class ProfileScreen extends StatelessWidget {
                         child: const Icon(Icons.arrow_back, color: Color(0xFF94A3B8), size: 24),
                       ),
                       const SizedBox(height: 40),
-                      _buildDesktopHeader(context, role, email, name),
+                      _buildDesktopHeader(context, role, email, profile),
                       const SizedBox(height: 24),
-                      ..._buildDesktopSections(role, email, name),
+                      ..._buildDesktopSections(role, email, profile),
                     ],
                   ),
                 ),
@@ -71,8 +93,15 @@ class ProfileScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildDesktopHeader(BuildContext context, String role, String? email, String? name) {
-    final isFirm = role == 'FIRM';
+  Widget _buildDesktopHeader(BuildContext context, String role, String? email, Map<String, dynamic>? profile) {
+    final authProvider = Provider.of<AuthProvider>(context, listen: false);
+    String name = profile?['fullName'] ?? 
+                  profile?['organisationName'] ?? 
+                  profile?['contractorName'] ?? 
+                  authProvider.user?.fullName ?? 
+                  'Member';
+    String phone = profile?['contactNumber'] ?? 'Not provided';
+    
     return Container(
       padding: const EdgeInsets.all(30),
       decoration: BoxDecoration(
@@ -82,15 +111,15 @@ class ProfileScreen extends StatelessWidget {
       ),
       child: Row(
         children: [
-          _buildAvatar(role),
+          _buildAvatar(role, name),
           const SizedBox(width: 24),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(isFirm ? 'kallisto' : (name ?? 'Alexa Mathew'), style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
-                Text(email ?? 'hello@kallisto.com', style: const TextStyle(fontSize: 13, color: Color(0xFF64748B))),
-                const Text('+91 9876543210', style: TextStyle(fontSize: 13, color: Color(0xFF64748B))),
+                Text(name, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
+                Text(email ?? 'No email', style: const TextStyle(fontSize: 13, color: Color(0xFF64748B))),
+                Text(phone, style: const TextStyle(fontSize: 13, color: Color(0xFF64748B))),
               ],
             ),
           ),
@@ -100,30 +129,30 @@ class ProfileScreen extends StatelessWidget {
     );
   }
 
-  List<Widget> _buildDesktopSections(String role, String? email, String? name) {
-    if (role == 'FIRM') {
+  List<Widget> _buildDesktopSections(String role, String? email, Map<String, dynamic>? profile) {
+    if (role == 'FIRM' || role == 'sp_organisation') {
       return [
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Expanded(child: _buildSection(Icons.library_books_outlined, 'Basic information', _buildFirmBasicInfo(false))),
+            Expanded(child: _buildSection(Icons.library_books_outlined, 'Basic information', _buildFirmBasicInfo(profile, false))),
             const SizedBox(width: 24),
-            Expanded(child: _buildSection(Icons.contact_mail_outlined, 'Contact Details', _buildContactDetails(email, false))),
+            Expanded(child: _buildSection(Icons.contact_mail_outlined, 'Contact Details', _buildContactDetails(email, profile, false))),
           ],
         ),
         const SizedBox(height: 24),
-        _buildSection(Icons.location_on_outlined, 'Business Location', _buildBusinessLocation(false)),
+        _buildSection(Icons.location_on_outlined, 'Business Location', _buildBusinessLocation(profile, false)),
       ];
-    } else if (role == 'LABOUR_CONTRACTOR') {
+    } else if (role == 'LABOUR_CONTRACTOR' || role == 'sp_contractor') {
       return [
-        _buildSection(Icons.work_outline, 'Work Information', [_buildWorkInfoGrid()]),
+        _buildSection(Icons.work_outline, 'Work Information', [_buildWorkInfoGrid(profile)]),
         const SizedBox(height: 24),
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Expanded(child: _buildSection(Icons.person_outline, 'Personal Information', _buildPersonalInfo(name, email, false))),
+            Expanded(child: _buildSection(Icons.person_outline, 'Personal Information', _buildPersonalInfo(profile, email, false))),
             const SizedBox(width: 24),
-            Expanded(child: _buildSection(Icons.location_on_outlined, 'Address information', _buildAddressInfo(false))),
+            Expanded(child: _buildSection(Icons.location_on_outlined, 'Address information', _buildAddressInfo(profile, false))),
           ],
         ),
       ];
@@ -132,9 +161,9 @@ class ProfileScreen extends StatelessWidget {
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Expanded(child: _buildSection(Icons.person_outline, 'Personal Information', _buildPersonalInfo(name, email, false))),
+            Expanded(child: _buildSection(Icons.person_outline, 'Personal Information', _buildPersonalInfo(profile, email, false))),
             const SizedBox(width: 24),
-            Expanded(child: _buildSection(Icons.location_on_outlined, 'Address information', _buildAddressInfo(false))),
+            Expanded(child: _buildSection(Icons.location_on_outlined, 'Address information', _buildAddressInfo(profile, false))),
           ],
         ),
       ];
@@ -144,7 +173,7 @@ class ProfileScreen extends StatelessWidget {
   // ─────────────────────────────────────────────
   // MOBILE LAYOUT
   // ─────────────────────────────────────────────
-  Widget _buildMobileLayout(BuildContext context, String role, String? email, String? name) {
+  Widget _buildMobileLayout(BuildContext context, String role, String? email, Map<String, dynamic>? profile) {
     return Scaffold(
       backgroundColor: const Color(0xFFFAFAFA),
       appBar: AppBar(
@@ -161,9 +190,9 @@ class ProfileScreen extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
         child: Column(
           children: [
-            _buildMobileHeader(context, role, email, name),
+            _buildMobileHeader(context, role, email, profile),
             const SizedBox(height: 32),
-            ..._buildMobileSections(role, email, name),
+            ..._buildMobileSections(role, email, profile),
             const SizedBox(height: 40),
           ],
         ),
@@ -171,45 +200,52 @@ class ProfileScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildMobileHeader(BuildContext context, String role, String? email, String? name) {
-    final isFirm = role == 'FIRM';
+  Widget _buildMobileHeader(BuildContext context, String role, String? email, Map<String, dynamic>? profile) {
+    final authProvider = Provider.of<AuthProvider>(context, listen: false);
+    String name = profile?['fullName'] ?? 
+                  profile?['organisationName'] ?? 
+                  profile?['contractorName'] ?? 
+                  authProvider.user?.fullName ?? 
+                  'Member';
+    String phone = profile?['contactNumber'] ?? 'Not provided';
+
     return Column(
       children: [
-        _buildAvatar(role),
+        _buildAvatar(role, name),
         const SizedBox(height: 16),
-        Text(isFirm ? 'Kallisto' : (name ?? 'Alexa Mathew'), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+        Text(name, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
         const SizedBox(height: 4),
-        Text(email ?? 'alex.johnson@example.com', style: const TextStyle(fontSize: 13, color: Color(0xFF64748B))),
+        Text(email ?? 'No email', style: const TextStyle(fontSize: 13, color: Color(0xFF64748B))),
         const SizedBox(height: 4),
-        const Text('+91 9876543210', style: TextStyle(fontSize: 13, color: Color(0xFF64748B))),
+        Text(phone, style: const TextStyle(fontSize: 13, color: Color(0xFF64748B))),
         const SizedBox(height: 20),
         SizedBox(width: 180, child: _buildEditButton(context, true)),
       ],
     );
   }
 
-  List<Widget> _buildMobileSections(String role, String? email, String? name) {
-    if (role == 'FIRM') {
+  List<Widget> _buildMobileSections(String role, String? email, Map<String, dynamic>? profile) {
+    if (role == 'FIRM' || role == 'sp_organisation') {
       return [
-        _buildSection(Icons.library_books_outlined, 'Basic Information', _buildFirmBasicInfo(true)),
+        _buildSection(Icons.library_books_outlined, 'Basic Information', _buildFirmBasicInfo(profile, true)),
         const SizedBox(height: 16),
-        _buildSection(Icons.contact_mail_outlined, 'Contact Details', _buildContactDetails(email, true)),
+        _buildSection(Icons.contact_mail_outlined, 'Contact Details', _buildContactDetails(email, profile, true)),
         const SizedBox(height: 16),
-        _buildSection(Icons.location_on_outlined, 'Business Location', _buildBusinessLocation(true)),
+        _buildSection(Icons.location_on_outlined, 'Business Location', _buildBusinessLocation(profile, true)),
       ];
-    } else if (role == 'LABOUR_CONTRACTOR') {
+    } else if (role == 'LABOUR_CONTRACTOR' || role == 'sp_contractor') {
       return [
-        _buildSection(Icons.person_outline, 'Personal Information', _buildPersonalInfo(name, email, true)),
+        _buildSection(Icons.person_outline, 'Personal Information', _buildPersonalInfo(profile, email, true)),
         const SizedBox(height: 16),
-        _buildSection(Icons.work_outline, 'Work Information', [_buildWorkInfoGrid()]),
+        _buildSection(Icons.work_outline, 'Work Information', [_buildWorkInfoGrid(profile)]),
         const SizedBox(height: 16),
-        _buildSection(Icons.location_on_outlined, 'Address information', _buildAddressInfo(true)),
+        _buildSection(Icons.location_on_outlined, 'Address information', _buildAddressInfo(profile, true)),
       ];
     } else {
       return [
-        _buildSection(Icons.person_outline, 'Personal Information', _buildPersonalInfo(name, email, true)),
+        _buildSection(Icons.person_outline, 'Personal Information', _buildPersonalInfo(profile, email, true)),
         const SizedBox(height: 16),
-        _buildSection(Icons.location_on_outlined, 'Address information', _buildAddressInfo(true)),
+        _buildSection(Icons.location_on_outlined, 'Address information', _buildAddressInfo(profile, true)),
       ];
     }
   }
@@ -217,8 +253,8 @@ class ProfileScreen extends StatelessWidget {
   // ─────────────────────────────────────────────
   // COMMON WIDGETS
   // ─────────────────────────────────────────────
-  Widget _buildAvatar(String role) {
-    final initials = (role == 'FIRM' ? 'K' : 'AM');
+  Widget _buildAvatar(String role, String name) {
+    final initials = name.isNotEmpty ? name[0].toUpperCase() : 'U';
     return Stack(
       alignment: Alignment.bottomRight,
       children: [
@@ -274,51 +310,52 @@ class ProfileScreen extends StatelessWidget {
     );
   }
 
-  List<Widget> _buildFirmBasicInfo(bool isMobile) => [
-    _buildInfoItem('ORGANIZATION NAME', 'Kallisto', isMobile),
-    _buildInfoItem('REGISTRATION NUMBER', 'REG-12456789', isMobile),
-    _buildInfoItem('GST NUMBER', '29ABCDE1234F2Z5', isMobile),
+  List<Widget> _buildFirmBasicInfo(Map<String, dynamic>? profile, bool isMobile) => [
+    _buildInfoItem('ORGANIZATION NAME', profile?['organisationName'] ?? 'Not set', isMobile),
+    _buildInfoItem('REGISTRATION NUMBER', profile?['registrationNumber'] ?? 'Not set', isMobile),
+    _buildInfoItem('GST NUMBER', profile?['gstNumber'] ?? 'Not set', isMobile),
   ];
 
-  List<Widget> _buildContactDetails(String? email, bool isMobile) => [
-    _buildInfoItem('EMAIL ADDRESS', email ?? 'hello@kallisto.com', isMobile),
-    _buildInfoItem('OFFICE PHONE NUMBER', '+91 9876543210', isMobile),
+  List<Widget> _buildContactDetails(String? email, Map<String, dynamic>? profile, bool isMobile) => [
+    _buildInfoItem('EMAIL ADDRESS', email ?? 'No email', isMobile),
+    _buildInfoItem('OFFICE PHONE NUMBER', profile?['contactNumber'] ?? 'Not set', isMobile),
   ];
 
-  List<Widget> _buildBusinessLocation(bool isMobile) => [
-    _buildInfoItem('OFFICE ADDRESS', 'Technopark Phase 1, Trivandrum, Kerala - 695001', isMobile),
-    _buildInfoItem('SERVICE RADIUS', '20 KM', isMobile),
+  List<Widget> _buildBusinessLocation(Map<String, dynamic>? profile, bool isMobile) => [
+    _buildInfoItem('OFFICE ADDRESS', profile?['officeAddress'] ?? 'Not set', isMobile),
+    _buildInfoItem('SERVICE RADIUS', profile?['serviceRadius'] ?? 'Not set', isMobile),
     const SizedBox(height: 16),
     _buildMapPreview(),
   ];
 
-  List<Widget> _buildPersonalInfo(String? name, String? email, bool isMobile) => [
-    _buildInfoItem('FULL NAME', name ?? 'Alexa Mathew', isMobile),
-    _buildInfoItem('PAN NUMBER', 'ABCDE1234F', isMobile),
-    _buildInfoItem('EMAIL ADDRESS', email ?? 'hello@kallisto.com', isMobile),
-    _buildInfoItem('PHONE NUMBER', '+91 9876543210', isMobile),
-  ];
+  List<Widget> _buildPersonalInfo(Map<String, dynamic>? profile, String? email, bool isMobile) {
+    String name = profile?['fullName'] ?? profile?['contractorName'] ?? 'Member';
+    return [
+      _buildInfoItem('FULL NAME', name, isMobile),
+      _buildInfoItem('PAN NUMBER', profile?['panNumber'] ?? 'Not set', isMobile),
+      _buildInfoItem('EMAIL ADDRESS', email ?? 'No email', isMobile),
+      _buildInfoItem('PHONE NUMBER', profile?['contactNumber'] ?? 'Not set', isMobile),
+    ];
+  }
 
-  List<Widget> _buildAddressInfo(bool isMobile) => [
-    _buildInfoItem('ADDRESS', 'Technopark Phase 1, Trivandrum, Kerala - 695001', isMobile),
-    _buildInfoItem('CITY / DISTRICT', 'Trivandrum', isMobile),
-    _buildInfoItem('STATE', 'Kerala', isMobile),
-    _buildInfoItem('SERVICE RADIUS', '20 KM', isMobile),
+  List<Widget> _buildAddressInfo(Map<String, dynamic>? profile, bool isMobile) => [
+    _buildInfoItem('ADDRESS', profile?['officeAddress'] ?? profile?['location'] ?? 'Not set', isMobile),
+    _buildInfoItem('SERVICE RADIUS', profile?['serviceRadius'] ?? 'Not set', isMobile),
     const SizedBox(height: 16),
     _buildMapPreview(),
   ];
 
-  Widget _buildWorkInfoGrid() {
+  Widget _buildWorkInfoGrid(Map<String, dynamic>? profile) {
     return LayoutBuilder(builder: (c, co) {
       final double itemWidth = (co.maxWidth - 16) / 2;
       return Wrap(
         spacing: 16,
         runSpacing: 16,
         children: [
-          _buildStatCard(Icons.engineering_outlined, 'WORKERS', '25', itemWidth),
-          _buildStatCard(Icons.workspace_premium_outlined, 'EXPERIENCE', '8 Years', itemWidth),
-          _buildStatCard(Icons.history_outlined, 'WORKING SINCE', '2016', itemWidth),
-          _buildStatCard(Icons.assignment_outlined, 'PROJECTS', '44', itemWidth),
+          _buildStatCard(Icons.engineering_outlined, 'WORKERS', '0', itemWidth),
+          _buildStatCard(Icons.workspace_premium_outlined, 'EXPERIENCE', '${profile?['yearOfExperience'] ?? 0} Years', itemWidth),
+          _buildStatCard(Icons.history_outlined, 'WORKING SINCE', '${profile?['workingSince'] ?? '-'}', itemWidth),
+          _buildStatCard(Icons.assignment_outlined, 'PROJECTS', '0', itemWidth),
         ],
       );
     });

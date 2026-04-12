@@ -16,6 +16,8 @@ class _IndividualBasicDetailsScreenState extends State<IndividualBasicDetailsScr
   final _formKey = GlobalKey<FormState>();
   
   final _panController = TextEditingController();
+  final _aadhaarController = TextEditingController();
+  final _organisationController = TextEditingController();
   final _addressController = TextEditingController();
   
   String _serviceRadius = '0-20 KM';
@@ -24,6 +26,8 @@ class _IndividualBasicDetailsScreenState extends State<IndividualBasicDetailsScr
   @override
   void dispose() {
     _panController.dispose();
+    _aadhaarController.dispose();
+    _organisationController.dispose();
     _addressController.dispose();
     super.dispose();
   }
@@ -143,6 +147,21 @@ class _IndividualBasicDetailsScreenState extends State<IndividualBasicDetailsScr
             ),
           const SizedBox(height: 20),
 
+          AuthTextField(
+            label: 'Aadhaar Number',
+            hint: 'Enter 12-digit Aadhaar number',
+            controller: _aadhaarController,
+            keyboardType: TextInputType.number,
+          ),
+          const SizedBox(height: 20),
+
+          AuthTextField(
+            label: 'Current Organisation',
+            hint: 'Enter your current firm/company',
+            controller: _organisationController,
+          ),
+          const SizedBox(height: 20),
+
           // ── Address ───────────────────────────
           AuthTextField(
             label: 'Address',
@@ -177,11 +196,11 @@ class _IndividualBasicDetailsScreenState extends State<IndividualBasicDetailsScr
                     
                     final fullData = Map<String, dynamic>.from(widget.signupData);
                     fullData.addAll({
-                      'designation': 'Senior Architect', // Add field or use default
-                      'yearOfExperience': 5, // Cast string to int if using field
+                      'designation': 'Architect', 
+                      'yearOfExperience': 0, 
                       'panNumber': _panController.text.trim(),
-                      'aadhaarNumber': '123456789012', // Add field if needed
-                      'organisation': 'Kallisto',
+                      'aadhaarNumber': _aadhaarController.text.trim(),
+                      'organisation': _organisationController.text.trim(),
                       'officeAddress': _addressController.text.trim(),
                       'serviceRadius': _serviceRadius,
                     });
