@@ -86,8 +86,6 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
       child: Row(
         children: [
           const Spacer(),
-          _locationChip(),
-          const SizedBox(width: 20),
           _notificationIcon(),
           const SizedBox(width: 8),
           _avatarButton(),
@@ -185,8 +183,6 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
             child: const Icon(Icons.menu, color: Color(0xFF4A5565), size: 22),
           ),
           const Spacer(),
-          _locationChip(),
-          const SizedBox(width: 12),
           _notificationIcon(),
           const SizedBox(width: 8),
           _avatarButton(),
@@ -468,15 +464,6 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
   }
 
   // Helper widgets copied from original to maintain top bar items
-  Widget _locationChip() => Row(
-        mainAxisSize: MainAxisSize.min,
-        children: const [
-          Icon(Icons.location_on_outlined, color: _purple, size: 15),
-          SizedBox(width: 4),
-          Text('Kochi, Kerala', style: TextStyle(color: _purple, fontWeight: FontWeight.w600, fontSize: 13)),
-          Icon(Icons.arrow_drop_down, color: _purple, size: 18),
-        ],
-      );
 
   Widget _notificationIcon() => Stack(
         alignment: Alignment.topRight,

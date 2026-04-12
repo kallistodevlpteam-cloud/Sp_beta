@@ -1,10 +1,12 @@
 import 'package:dio/dio.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../models/supplier_model.dart';
 
 class ApiClient {
-  // TODO: Replace with your literal backend URL when ready
-  static const String baseUrl = 'https://api.kallisto.com/v1'; 
-  
+  // TODO: Replace with your actual backend URL when ready
+  // e.g. 'http://localhost:5000/api' for local dev
+  static const String baseUrl = 'http://localhost:5000/api';
+
   late Dio dio;
 
   ApiClient() {
@@ -20,7 +22,7 @@ class ApiClient {
       ),
     );
 
-    // Add interceptor to automatically add Auth Token to every request
+    // Attach auth token to every request automatically
     dio.interceptors.add(
       InterceptorsWrapper(
         onRequest: (options, handler) async {
@@ -32,10 +34,29 @@ class ApiClient {
           return handler.next(options);
         },
         onError: (DioException e, handler) {
-          // You can handle global errors here (like 401 Unauthorized)
           return handler.next(e);
         },
       ),
     );
+  }
+
+  // ─── Supplier Endpoints ────────────────────────────────────────────
+
+  /// GET /suppliers — Fetch all suppliers
+  Future<List<Supplier>> getSuppliers() async {
+    final response = await dio.get('/suppliers');
+    final List data = response.data is List
+        ? response.data
+        : (response.data['suppliers'] ?? response.data['data'] ?? []);
+    return data.map((json) => Supplier.fromJson(json)).toList();
+  }
+
+  /// POST /suppliers — Create a new supplier
+  Future<Supplier> createSupplier(Map<String, dynamic> payload) async {
+    final response = await dio.post('/suppliers', data: payload);
+    final json = response.data is Map
+        ? (response.data['supplier'] ?? response.data['data'] ?? response.data)
+        : response.data;
+    return Supplier.fromJson(json);
   }
 }

@@ -11,6 +11,9 @@ class PortfolioProject {
   final String imageUrl;
   final bool isPremium;
 
+  final String? startDate;
+  final String? endDate;
+
   PortfolioProject({
     required this.id,
     required this.title,
@@ -22,6 +25,8 @@ class PortfolioProject {
     required this.completionYear,
     required this.tags,
     required this.imageUrl,
+    this.startDate,
+    this.endDate,
     this.isPremium = false,
   });
 

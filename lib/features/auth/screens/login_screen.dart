@@ -84,7 +84,10 @@ class _LoginScreenState extends State<LoginScreen> {
 
           // NOTE: leaving the demo navigation here so app still works 
           final emailStr = _emailCtrl.text.toLowerCase();
-          if (emailStr.contains('firm')) {
+          if (emailStr.startsWith('admin@')) {
+            authProvider.setMockUser('ADMIN', 'Admin User');
+            context.go('/admin-hub');
+          } else if (emailStr.contains('firm')) {
             authProvider.setMockUser('FIRM', 'Kallisto Enterprise');
             context.go('/firm-home');
           } else if (emailStr.contains('contractor')) {

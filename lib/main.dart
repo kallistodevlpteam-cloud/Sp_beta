@@ -31,6 +31,7 @@ import 'features/kallisto_hub/screens/product_detail_screen.dart';
 import 'features/kallisto_hub/screens/order_placement_screen.dart';
 import 'features/kallisto_hub/screens/boq_detail_screen.dart';
 import 'features/kallisto_hub/screens/cart_screen.dart';
+import 'features/kallisto_hub/screens/admin_kallisto_hub_screen.dart';
 import 'features/portfolio/screens/portfolio_screen.dart';
 import 'features/portfolio/screens/portfolio_project_detail_screen.dart';
 import 'features/portfolio/models/portfolio_project_model.dart';
@@ -38,6 +39,7 @@ import 'features/portfolio/screens/add_portfolio_project_screen.dart';
 import 'features/portfolio/providers/portfolio_provider.dart';
 import 'features/kallisto_hub/providers/hub_provider.dart';
 import 'core/providers/project_provider.dart';
+import 'features/kallisto_hub/providers/supplier_provider.dart';
 
 
 
@@ -58,6 +60,7 @@ void main() {
         ChangeNotifierProvider(create: (_) => PortfolioProvider()),
         ChangeNotifierProvider(create: (_) => HubProvider()),
         ChangeNotifierProvider(create: (_) => ProjectProvider()),
+        ChangeNotifierProvider(create: (_) => SupplierProvider()),
       ],
       child: const KallistoApp(),
     ),
@@ -133,6 +136,10 @@ final GoRouter _router = GoRouter(
     GoRoute(
       path: '/contractor-hub',
       builder: (context, state) => const ContractorHubScreen(),
+    ),
+    GoRoute(
+      path: '/admin-hub',
+      builder: (context, state) => const AdminKallistoHubScreen(),
     ),
     GoRoute(
       path: '/cart',

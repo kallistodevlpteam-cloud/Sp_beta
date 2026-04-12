@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import '../models/portfolio_project_model.dart';
 import '../providers/portfolio_provider.dart';
@@ -19,6 +20,9 @@ class _AddPortfolioProjectScreenState extends State<AddPortfolioProjectScreen> {
   final _clientController = TextEditingController();
   final _locationController = TextEditingController();
   final _budgetController = TextEditingController();
+
+  DateTime? _startDate;
+  DateTime? _endDate;
 
   final List<String> _uploadedFiles = []; // Start empty!
 
@@ -56,7 +60,9 @@ class _AddPortfolioProjectScreenState extends State<AddPortfolioProjectScreen> {
       location: _locationController.text.isEmpty ? 'Kochi, Kerala' : _locationController.text,
       client: _clientController.text.isEmpty ? 'Confidential' : _clientController.text,
       budget: _budgetController.text.isEmpty ? '₹0' : _budgetController.text,
-      completionYear: '2024',
+      completionYear: _endDate != null ? DateFormat('yyyy').format(_endDate!) : '2024',
+      startDate: _startDate != null ? DateFormat('dd MMM yyyy').format(_startDate!) : null,
+      endDate: _endDate != null ? DateFormat('dd MMM yyyy').format(_endDate!) : null,
       tags: ['New', 'Architectural'],
       imageUrl: _uploadedFiles.isNotEmpty ? _uploadedFiles.first : 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&q=80&w=800',
       isPremium: false,
@@ -209,6 +215,30 @@ class _AddPortfolioProjectScreenState extends State<AddPortfolioProjectScreen> {
         const SizedBox(height: 16),
         _buildInputField(_locationController, 'Enter project location'),
         const SizedBox(height: 16),
+        Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _fieldLabel('Start Date'),
+                  _buildDatePickerField(true),
+                ],
+              ),
+            ),
+            const SizedBox(width: 16),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _fieldLabel('End Date'),
+                  _buildDatePickerField(false),
+                ],
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 16),
         _buildInputField(_budgetController, 'Enter total Budget'),
         const SizedBox(height: 24),
         _buildUploadSection(),
@@ -232,6 +262,89 @@ class _AddPortfolioProjectScreenState extends State<AddPortfolioProjectScreen> {
         _buildInputField(TextEditingController(), 'List major clients'),
       ],
     );
+  }
+
+  Widget _fieldLabel(String label) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Text(
+        label,
+        style: const TextStyle(
+          fontSize: 13,
+          fontWeight: FontWeight.w700,
+          color: Color(0xFF475569),
+          fontFamily: 'Manrope',
+        ),
+      ),
+    );
+  }
+
+  Widget _buildDatePickerField(bool isStart) {
+    final date = isStart ? _startDate : _endDate;
+    final formattedDate = date != null ? DateFormat('dd/MM/yyyy').format(date) : 'Select Date';
+
+    return GestureDetector(
+      onTap: () => _selectDate(isStart),
+      child: Container(
+        height: 52,
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        decoration: BoxDecoration(
+          color: const Color(0xFFF8FAFC),
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(color: const Color(0xFFE2E8F0)),
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(
+              formattedDate,
+              style: TextStyle(
+                color: date != null ? const Color(0xFF1E293B) : const Color(0xFF94A3B8),
+                fontSize: 13,
+                fontWeight: date != null ? FontWeight.w600 : FontWeight.w400,
+              ),
+            ),
+            const Icon(Icons.calendar_today_outlined, size: 18, color: Color(0xFF94A3B8)),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Future<void> _selectDate(bool isStart) async {
+    final DateTime? picked = await showDatePicker(
+      context: context,
+      initialDate: (isStart ? _startDate : _endDate) ?? DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2101),
+      builder: (context, child) {
+        return Theme(
+          data: Theme.of(context).copyWith(
+            colorScheme: const ColorScheme.light(
+              primary: Color(0xFF421D5E),
+              onPrimary: Colors.white,
+              onSurface: Color(0xFF1E293B),
+            ),
+          ),
+          child: child!,
+        );
+      },
+    );
+    if (picked != null) {
+      setState(() {
+        if (isStart) {
+          _startDate = picked;
+          if (_endDate != null && _endDate!.isBefore(_startDate!)) {
+            _endDate = null;
+          }
+        } else {
+          _endDate = picked;
+          if (_startDate != null && _endDate!.isBefore(_startDate!)) {
+            _startDate = null;
+          }
+        }
+      });
+    }
   }
 
   Widget _buildInputField(TextEditingController controller, String hint, {int maxLines = 1}) {
