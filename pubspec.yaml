@@ -1,0 +1,39 @@
+name: kallisto
+description: Kallisto construction platform - Auth screens
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.0.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  cupertino_icons: ^1.0.8
+  go_router: ^14.0.0
+  google_fonts: ^6.2.1
+  flutter_svg: ^2.0.10
+  dio: ^5.9.2
+  shared_preferences: ^2.5.5
+  provider: ^6.1.5+1
+  intl: ^0.20.2
+  http: ^1.6.0
+  google_maps_flutter: ^2.5.3
+  firebase_core: ^3.3.0
+  cloud_firestore: ^5.3.0
+  firebase_auth: ^5.1.0
+  firebase_storage: ^12.1.0
+  image_picker: ^1.1.2
+  file_picker: ^8.1.3
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^3.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/images/
+    - assets/images/icons/
+    - assets/images/image_side.png

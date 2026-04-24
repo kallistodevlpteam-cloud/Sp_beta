@@ -1,0 +1,46 @@
+{
+  "project_info": {
+    "project_number": "965386376567",
+    "project_id": "kallisto-db",
+    "storage_bucket": "kallisto-db.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:965386376567:android:95d713e0d140485abb3d72",
+        "android_client_info": {
+          "package_name": "com.company.Spkallisto"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "965386376567-jejubhh228a6c03a7lujqqao8i9i1tc2.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyD9tLBNXgP7sE9O7dWRyZs_EojbAULuEI8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "965386376567-jejubhh228a6c03a7lujqqao8i9i1tc2.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "965386376567-0js5e7gvrbqina2ggl4nonaant9rtsni.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.mycompany.kallistoapp"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

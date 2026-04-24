@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CLIENT_ID</key>
+	<string>965386376567-8bucb9cvv3uk7k8i680544ik4l91umjk.apps.googleusercontent.com</string>
+	<key>REVERSED_CLIENT_ID</key>
+	<string>com.googleusercontent.apps.965386376567-8bucb9cvv3uk7k8i680544ik4l91umjk</string>
+	<key>ANDROID_CLIENT_ID</key>
+	<string>965386376567-rsc38knd50girk564s18ma1qh9ct2j0c.apps.googleusercontent.com</string>
+	<key>API_KEY</key>
+	<string>AIzaSyDwFJZKT9NZcjDCkrkjiC1s3X_Z8gt4XJ4</string>
+	<key>GCM_SENDER_ID</key>
+	<string>965386376567</string>
+	<key>PLIST_VERSION</key>
+	<string>1</string>
+	<key>BUNDLE_ID</key>
+	<string>Spkallisto</string>
+	<key>PROJECT_ID</key>
+	<string>kallisto-db</string>
+	<key>STORAGE_BUCKET</key>
+	<string>kallisto-db.firebasestorage.app</string>
+	<key>IS_ADS_ENABLED</key>
+	<false></false>
+	<key>IS_ANALYTICS_ENABLED</key>
+	<false></false>
+	<key>IS_APPINVITE_ENABLED</key>
+	<true></true>
+	<key>IS_GCM_ENABLED</key>
+	<true></true>
+	<key>IS_SIGNIN_ENABLED</key>
+	<true></true>
+	<key>GOOGLE_APP_ID</key>
+	<string>1:965386376567:ios:c3b34b5c832c62ecbb3d72</string>
+</dict>
+</plist>
